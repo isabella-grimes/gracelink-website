@@ -33,8 +33,8 @@ export const site = {
 
   /** Years in business (used by counters and copy). */
   years: 15,
-  /** Number shown in the "Happy Clients" counter, e.g. '25000'. */
-  clients: '{{CLIENTS}}',
+  /** Number shown in the "Happy Clients" counter (shown compact, e.g. 1M+). */
+  clients: '1000000',
 
   phones: [
     { display: '053 665 2276', tel: '+966536652276', whatsapp: '966536652276' },

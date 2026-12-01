@@ -14,7 +14,7 @@ export function About() {
   const stats = [
     { key: 'years', value: <Counter to={site.years} suffix="+" /> },
     { key: 'companies', value: <Counter to={companies.length} /> },
-    { key: 'clients', value: isPlaceholder(site.clients) || !clients ? <Ph value={site.clients} className="!text-[0.38em] !align-middle" /> : <Counter to={clients} suffix="+" /> },
+    { key: 'clients', value: isPlaceholder(site.clients) || !clients ? <Ph value={site.clients} className="!text-[0.38em] !align-middle" /> : <Counter to={clients} suffix="+" compact={clients >= 10000} /> },
     { key: 'iata', value: <span className="inline-flex items-center gap-2">IATA <Icon name="shield" size={30} className="text-brand-green" /></span> },
   ];
 

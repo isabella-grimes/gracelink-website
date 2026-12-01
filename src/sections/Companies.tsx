@@ -14,6 +14,7 @@ import { hasWebGL, useMediaQuery, useReducedMotion } from '../lib/media';
 import { needsGyroPermission, requestGyroPermission, startTiltTracking, tilt } from '../lib/motion';
 import { showcaseState } from '../lib/showcaseState';
 import { getLenis, scrollToTarget } from '../lib/smoothScroll';
+import { useIsDark } from '../lib/theme';
 
 const CompanyStage = lazy(() => import('../three/CompanyStage'));
 
@@ -85,6 +86,7 @@ function TiltLogo({ company, size = 120 }: { company: Company; size?: number }) 
 
 function PinnedShowcase() {
   const { t, l, lang } = useLang();
+  const isDark = useIsDark();
   const reduced = useReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
@@ -195,7 +197,7 @@ function PinnedShowcase() {
             {load && webgl && (
               <div className={`absolute inset-0 transition-opacity duration-700 ${stageReady ? 'opacity-100' : 'opacity-0'}`}>
                 <Suspense fallback={null}>
-                  <CompanyStage active={onScreen} lang={lang} reducedMotion={reduced} onReady={() => setStageReady(true)} />
+                  <CompanyStage active={onScreen} lang={lang} reducedMotion={reduced} dark={isDark} onReady={() => setStageReady(true)} />
                 </Suspense>
               </div>
             )}

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { asset } from '../lib/assets';
+import { useIsDark } from '../lib/theme';
 
 interface LogoProps {
   /** Path relative to /public/assets/ */
@@ -26,7 +27,9 @@ interface LogoProps {
  * a clean typographic placeholder with the name is shown instead.
  */
 export function Logo({ src, name, height, className = '', tone = 'auto', decorative, priority, color, imgClassName = '' }: LogoProps) {
-  const meta = asset(src, { light: tone === 'light' });
+  const isDark = useIsDark();
+  // 'auto' sits on a theme-following background → white (-light) logo in dark mode
+  const meta = asset(src, { light: tone === 'light' || (tone === 'auto' && isDark) });
   const [failed, setFailed] = useState(false);
 
   if (!meta || failed) {

@@ -83,7 +83,7 @@ The project still works on Cloudflare **Pages** too: `functions/api/contact.ts` 
 
 ## Assets
 
-Files live in `public/assets/`. **Any image format works under the expected name**: `logos/labayak.svg`, `.webp` or `.png` are all picked up. A `-light` version (e.g. `gracelink-travel-light.webp`) is used automatically on dark backgrounds, such as the header and footer. A missing file shows a clean name placeholder, never a broken image. Rebuild after adding files.
+Files live in `public/assets/`. **Any image format works under the expected name**: `logos/labayak.svg`, `.webp` or `.png` are all picked up. A `-light` version (e.g. `gracelink-travel-light.webp`) is used automatically on dark backgrounds: the header, the footer, and every section when the visitor switches to dark mode. A missing file shows a clean name placeholder, never a broken image. Rebuild after adding files.
 
 **Already in place:**
 - **GraceLink Group:** `logos/gracelink-group(-light).webp`, plus `logos/gracelink-group-mark(-light).webp` (the emblem used in the header, favicons and the share image).
@@ -137,7 +137,6 @@ Unfilled placeholders show on the page with a dashed outline so they're easy to 
 | Placeholder | Where | Notes |
 |---|---|---|
 | `{{IATA_NUMBER}}` | `src/data/site.ts` → `iataNumber` | Shown in the IATA section; also added to JSON-LD once filled |
-| `{{CLIENTS}}` | `site.ts` → `clients` | Digits only, e.g. `25000`. The counter animates once it's a number |
 | `{{SOCIAL_LINKS}}` | `site.ts` → `social[]` | Instagram is set (instagram.com/gracelinktravel). Add X, Facebook, TikTok, Snapchat, LinkedIn URLs if you have them; icons appear only for filled links |
 | `{{LANGUAGES}}` | `site.ts` → `languages` | Pre-filled with Arabic · English · Urdu · Hindi; adjust if needed |
 | `{{COMPANY_URL}}` | `src/data/companies.ts` → `url` (Travel, Delivery, Repairing) | The "Visit website" button appears once filled. Labayak links to https://labayak.com and Digital to https://gracelinkdigital.com |

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../lib/media';
 
 /** Counts up from 0 when scrolled into view. */
-export function Counter({ to, prefix = '', suffix = '', duration = 1.8 }: { to: number; prefix?: string; suffix?: string; duration?: number }) {
+export function Counter({ to, prefix = '', suffix = '', duration = 1.8, compact = false }: { to: number; prefix?: string; suffix?: string; duration?: number; compact?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [value, setValue] = useState(0);
 
@@ -39,7 +39,7 @@ export function Counter({ to, prefix = '', suffix = '', duration = 1.8 }: { to: 
   return (
     <span ref={ref} className="tabular-nums">
       {prefix}
-      {value.toLocaleString('en-US')}
+      {compact ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: value < to ? 1 : 0 }).format(value) : value.toLocaleString('en-US')}
       {suffix}
     </span>
   );

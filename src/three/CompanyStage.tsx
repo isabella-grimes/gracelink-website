@@ -450,7 +450,7 @@ function RepairAccent({ weight, animate, color }: { weight: Weight; animate: boo
 
 /* ───────────────────────── Stage ───────────────────────── */
 
-function CompanyScene({ company, index, lang, animate, lowPower }: { company: Company; index: number; lang: Lang; animate: boolean; lowPower: boolean }) {
+function CompanyScene({ company, index, lang, animate, lowPower, dark }: { company: Company; index: number; lang: Lang; animate: boolean; lowPower: boolean; dark: boolean }) {
   const weight = useMemo(() => weightFor(index), [index]);
   const group = useRef<Group>(null);
   useFrame(() => {
@@ -468,7 +468,7 @@ function CompanyScene({ company, index, lang, animate, lowPower }: { company: Co
       {company.scene === 'truck' && <LogisticsAccent weight={weight} animate={animate} color={company.color} />}
       {company.scene === 'roof' && <RepairAccent weight={weight} animate={animate} color={company.color} />}
       <group position={[0, 0.15, 0.3]}>
-        <FloatingLogo src={company.logo} name={company.name[lang]} color={company.color} weight={weight} animate={animate} onDark={company.id === 'labayak'} />
+        <FloatingLogo src={company.logo} name={company.name[lang]} color={company.color} weight={weight} animate={animate} onDark={company.id === 'labayak' || dark} />
       </group>
     </group>
   );
@@ -489,6 +489,8 @@ export interface CompanyStageProps {
   active: boolean;
   lang: Lang;
   reducedMotion: boolean;
+  /** Dark theme → white (-light) logos */
+  dark?: boolean;
   onReady?: () => void;
 }
 
@@ -504,7 +506,7 @@ function ReadySignal({ onReady }: { onReady?: () => void }) {
 }
 
 /** Shared WebGL stage for the pinned company showcase (lazy-loaded, desktop only). */
-export default function CompanyStage({ active, lang, reducedMotion, onReady }: CompanyStageProps) {
+export default function CompanyStage({ active, lang, reducedMotion, dark = false, onReady }: CompanyStageProps) {
   const lowPower = isLowPowerDevice();
   const animate = !reducedMotion;
   useEffect(() => () => void (showcaseState.progress = 0), []);
@@ -522,7 +524,7 @@ export default function CompanyStage({ active, lang, reducedMotion, onReady }: C
       <Suspense fallback={null}>
         <TiltRig animate={animate}>
           {companies.map((c, i) => (
-            <CompanyScene key={c.id} company={c} index={i} lang={lang} animate={animate} lowPower={lowPower} />
+            <CompanyScene key={c.id} company={c} index={i} lang={lang} animate={animate} lowPower={lowPower} dark={dark} />
           ))}
         </TiltRig>
         <ReadySignal onReady={onReady} />
