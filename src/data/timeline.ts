@@ -2,9 +2,9 @@ import type { IconName } from './icons';
 import type { L } from './site';
 
 /**
- * Group timeline — Year 1 → Year 15.
- * `year`: calendar year shown on the card. Leave it as '' to hide the year line
- * (used for milestones whose exact year hasn't been confirmed yet).
+ * Group timeline, starting 2010 (Year 1).
+ * `year`: calendar year shown on the card ('' hides the year line).
+ * `stage`: "Year N" label in the card corner (null hides it).
  */
 export interface Milestone {
   id: string;
@@ -32,8 +32,8 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'iata',
-    stage: null,
-    year: '',
+    stage: 2,
+    year: '2011',
     title: { en: 'IATA accreditation', ar: 'الحصول على اعتماد IATA' },
     text: {
       en: 'Accredited by the International Air Transport Association, issuing tickets directly on airline systems.',
@@ -43,8 +43,8 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'digital',
-    stage: null,
-    year: '',
+    stage: 3,
+    year: '2012',
     title: { en: 'Launch of GraceLink Digital', ar: 'إطلاق غريس لينك الرقمية' },
     text: {
       en: 'A digital agency for content, online stores, campaigns and brand identity — growing Saudi brands.',
@@ -54,8 +54,8 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'delivery',
-    stage: null,
-    year: '',
+    stage: 4,
+    year: '2013',
     title: { en: 'Launch of GraceLink Logistics', ar: 'إطلاق غريس لينك للخدمات اللوجستية' },
     text: {
       en: 'Storage, shipping and distribution solutions, plus fast courier and document delivery.',
@@ -65,8 +65,8 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'repairing',
-    stage: null,
-    year: '',
+    stage: 5,
+    year: '2014',
     title: { en: 'Launch of GraceLink Repair & Maintenance', ar: 'إطلاق غريس لينك للإصلاح والصيانة' },
     text: {
       en: 'Maintenance for homes, offices and facilities — HVAC, electrical, plumbing, cleaning and emergency support.',
@@ -76,8 +76,8 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'labayak',
-    stage: null,
-    year: '',
+    stage: 6,
+    year: '2015',
     title: { en: 'Launch of Labayak Umrah Services', ar: 'إطلاق لبّيك لخدمات العمرة' },
     text: {
       en: 'Complete Umrah journeys for pilgrims from around the world — flights, hotels and transport.',
@@ -87,9 +87,9 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'today',
-    stage: 15,
-    year: '',
-    yearLabel: { en: 'Today', ar: 'اليوم' },
+    stage: null,
+    year: '2026',
+    yearLabel: { en: '2026 · Today', ar: '2026 · اليوم' },
     title: { en: 'Five companies, one trusted name', ar: 'خمس شركات، واسم واحد موثوق' },
     text: {
       en: 'Serving families, pilgrims and businesses from Jeddah — travel, Umrah, digital, logistics and maintenance.',

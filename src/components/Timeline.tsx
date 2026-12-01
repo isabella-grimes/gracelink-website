@@ -6,7 +6,7 @@ import { useMediaQuery, useReducedMotion } from '../lib/media';
 import { Icon } from './Icon';
 import { Reveal } from './Reveal';
 
-function MilestoneCard({ m, index }: { m: Milestone; index: number }) {
+function MilestoneCard({ m }: { m: Milestone }) {
   const { t, l } = useLang();
   return (
     <article className="relative h-full rounded-3xl border border-line bg-surface p-6 shadow-card">
@@ -15,7 +15,7 @@ function MilestoneCard({ m, index }: { m: Milestone; index: number }) {
           <Icon name={m.icon} size={22} />
         </span>
         <span className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-          {m.stage ? t('about.year', { n: m.stage }) : `0${index + 1}`.slice(-2)}
+          {m.stage ? t('about.year', { n: m.stage }) : null}
         </span>
       </div>
       {(m.year || m.yearLabel) && (
@@ -70,10 +70,10 @@ export function Timeline() {
       <div>
         <h3 className="font-display text-2xl font-bold text-ink">{t('about.timelineTitle')}</h3>
         <ol className="relative mt-8 space-y-6 border-s-2 border-dashed border-line ps-8">
-          {milestones.map((m, i) => (
+          {milestones.map((m) => (
             <Reveal as="li" key={m.id} className="relative">
               <span aria-hidden="true" className="absolute -start-[41px] top-7 h-4 w-4 rounded-full border-4 border-bg bg-brand-gold" />
-              <MilestoneCard m={m} index={i} />
+              <MilestoneCard m={m} />
             </Reveal>
           ))}
         </ol>
@@ -91,9 +91,9 @@ export function Timeline() {
         <div ref={bar} className={`absolute inset-0 rounded-full bg-gradient-to-r from-brand-royal to-brand-gold ${isRTL ? 'origin-right' : 'origin-left'}`} style={{ transform: 'scaleX(0)' }} />
       </div>
       <ol ref={track} className="flex w-max gap-6 pe-[10vw] will-change-transform">
-        {milestones.map((m, i) => (
+        {milestones.map((m) => (
           <li key={m.id} className="w-[340px] shrink-0 xl:w-[380px]">
-            <MilestoneCard m={m} index={i} />
+            <MilestoneCard m={m} />
           </li>
         ))}
       </ol>

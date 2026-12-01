@@ -77,7 +77,7 @@ export const site = {
 
   /** Social links. Icons only render once a real URL replaces the placeholder. */
   social: [
-    { platform: 'instagram', url: '{{SOCIAL_LINKS}}' },
+    { platform: 'instagram', url: 'https://www.instagram.com/gracelinktravel/' },
     { platform: 'x', url: '{{SOCIAL_LINKS}}' },
     { platform: 'facebook', url: '{{SOCIAL_LINKS}}' },
     { platform: 'tiktok', url: '{{SOCIAL_LINKS}}' },
