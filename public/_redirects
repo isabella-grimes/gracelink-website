@@ -1,3 +1,6 @@
-# SPA fallback. (Cloudflare Pages also serves index.html for unknown paths
-# automatically when there is no 404.html; /ar/ is a real file generated at build.)
-/*  /index.html  200
+# Cloudflare redirects file (Workers static assets & Pages).
+# The single-page-app fallback is handled by `not_found_handling` in wrangler.jsonc
+# (Pages does the same automatically), so no catch-all rule is needed here —
+# a `/* /index.html 200` rule would also rewrite requests for real files.
+#
+# Add your own redirects below, one per line:  /old-path  /new-path  301

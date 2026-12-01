@@ -1,66 +1,84 @@
 # GraceLink Group — gracelinkgroup.com
 
-Bilingual (English / Arabic RTL), 3D-animated portfolio site for **GraceLink Group (شركة غريس لينك المحدودة)** and its five companies. It is a static site built with Vite, React 18, TypeScript and Tailwind. The 3D scenes use Three.js through React Three Fiber and drei. Animation uses GSAP ScrollTrigger, Lenis and Framer Motion. There is one Cloudflare Pages Function for the contact form.
+Bilingual (English / Arabic RTL), 3D-animated portfolio site for **GraceLink Group (شركة غريس لينك المحدودة)** and its five companies. It is a static site built with Vite, React 18, TypeScript and Tailwind. The 3D scenes use Three.js through React Three Fiber and drei. Animation uses GSAP ScrollTrigger, Lenis and Framer Motion. It deploys to **Cloudflare Workers** (static assets plus a tiny Worker for the contact form).
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173  (Arabic: http://localhost:5173/ar/)
-npm run build      # type-checks (app + build scripts + Pages Function) → dist/
-npm run preview    # serve dist/ locally
+npm run build      # type-checks (app + build scripts + Worker) → dist/
+npm run preview    # serve dist/ locally (Vite)
+npm run cf:dev     # build + run exactly as on Cloudflare (Worker, _headers, /api/contact) on :8787
+npm run deploy     # build + deploy with Wrangler (needs `wrangler login` or CLOUDFLARE_API_TOKEN)
 ```
 
-Node 20+ is required (`.nvmrc`).
+Node 22+ is required (`.nvmrc`).
 
 ---
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare (Workers Builds)
 
-1. Push this folder to a GitHub repository.
-2. In Cloudflare, go to **Workers & Pages → Create → Pages → Connect to Git** and pick the repo.
-3. Use these build settings:
+The repo includes `wrangler.jsonc`, so Cloudflare deploys it without guessing:
+
+- `dist/` is served as static assets.
+- `/api/contact` runs the Worker in `worker/index.ts`.
+- Unknown paths fall back to `index.html` (single-page app).
+
+1. In Cloudflare, go to **Workers & Pages → Create → Import a repository** and pick `isabella-grimes/gracelink-website`.
+2. Use these build settings:
 
    | Setting | Value |
    |---|---|
-   | Framework preset | **Vite** |
    | Build command | `npm run build` |
-   | Build output directory | `dist` |
-   | Environment variable | `NODE_VERSION` = `20` |
+   | Deploy command | `npx wrangler deploy` |
+   | Build variable | `NODE_VERSION` = `22` (also picked up from `.nvmrc`) |
 
-4. Add the contact form variables under **Settings → Variables and Secrets** (Production *and* Preview):
+   Every push to `main` deploys automatically.
+
+3. Add the contact form settings. There are two places:
+
+   **Build variables** (Settings → Build → Variables and secrets). These are baked into the page at build time:
+
+   | Name | Value |
+   |---|---|
+   | `VITE_TURNSTILE_SITE_KEY` | Turnstile *site* key (public) |
+
+   **Worker variables and secrets** (Settings → Variables and Secrets). These are read by `/api/contact` at runtime:
 
    | Name | Type | Value |
    |---|---|---|
-   | `VITE_TURNSTILE_SITE_KEY` | Plain text, **build-time** | Turnstile *site* key (public) |
    | `TURNSTILE_SECRET_KEY` | Secret | Turnstile *secret* key |
    | `RESEND_API_KEY` | Secret | API key from [resend.com](https://resend.com) |
-   | `CONTACT_TO_EMAIL` | Plain text | Inbox that receives enquiries |
-   | `CONTACT_FROM_EMAIL` | Plain text | Verified sender, e.g. `GraceLink Website <website@gracelinkgroup.com>` |
+   | `CONTACT_TO_EMAIL` | Text | Inbox that receives enquiries |
+   | `CONTACT_FROM_EMAIL` | Text | Verified sender, e.g. `GraceLink Website <website@gracelinkgroup.com>` |
 
-   To create the Turnstile widget: **Cloudflare dashboard → Turnstile → Add widget**, with hostnames `gracelinkgroup.com` and `www.gracelinkgroup.com`. In Resend, verify the `gracelinkgroup.com` domain so you can send from it.
-   Redeploy after adding `VITE_TURNSTILE_SITE_KEY`, because it is baked into the bundle at build time.
-   Until the keys are set, the form falls back to Cloudflare's test key, and the server replies `503 not_configured`. Visitors are then offered a **"Send it on WhatsApp instead"** button, so no enquiry is lost.
+   - **Turnstile widget:** create it under **Cloudflare dashboard → Turnstile → Add widget**, with hostnames `gracelinkgroup.com`, `www.gracelinkgroup.com` and your `*.workers.dev` address.
+   - **Resend:** verify the `gracelinkgroup.com` domain so you can send from it.
+   - **Retry the build** after adding `VITE_TURNSTILE_SITE_KEY`.
+   - **Until the keys are set,** the form uses Cloudflare's test key and the server replies `503 not_configured`. Visitors are then offered a **"Send it on WhatsApp instead"** button, so no enquiry is lost.
 
-5. Set up the custom domain (**your project → Custom domains**):
-   - Add `gracelinkgroup.com` (the apex). If the domain's DNS is on Cloudflare, the records are created for you. Otherwise follow the CNAME instructions shown.
-   - Add `www.gracelinkgroup.com` too.
-   - Redirect `www` to the apex: **Rules → Redirect Rules → Create rule** (template "Redirect from WWW to root"). Request URL `https://www.gracelinkgroup.com/*` → `https://gracelinkgroup.com/${1}`, status 301, preserve query string.
+4. Set up the custom domain (**your Worker → Settings → Domains & Routes → Add → Custom domain**):
+   - Add `gracelinkgroup.com` and `www.gracelinkgroup.com`. Cloudflare creates the DNS records.
+   - Any existing A/CNAME record for those names must be removed first. Today they point to `104.248.218.59`. Leave `erp.*` and the Titan MX/SPF records alone.
+   - Redirect `www` to the apex: **Rules → Redirect Rules → Create rule** (template "Redirect from WWW to root").
 
-### Test the contact function locally
+### Test locally exactly as on Cloudflare
 
 ```bash
 cp .dev.vars.example .dev.vars        # fill in keys (never commit this file)
-npm run build
-npx wrangler pages dev dist           # http://localhost:8788 — serves dist/ + functions/ + _headers
+npm run cf:dev                        # http://localhost:8787 — Worker + assets + _headers
 ```
+
+The project still works on Cloudflare **Pages** too: `functions/api/contact.ts` wraps the same handler. Choose one of the two.
 
 ### Files Cloudflare uses
 
-- `public/_redirects`: SPA fallback (`/* /index.html 200`). The Arabic page `/ar/` is a real file generated at build time.
+- `wrangler.jsonc`: Worker name, assets directory, single-page-app fallback, and `run_worker_first: ["/api/*"]`. The Arabic page `/ar/` is a real file generated at build time.
+- `public/_redirects`: your own redirects (no catch-all needed; the SPA fallback is configured in `wrangler.jsonc`).
 - `public/_headers`: security headers (CSP, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS) and caching.
   - Hashed build files live in `/assets/app/*` and are cached for a year (`immutable`).
   - Your own media in `/assets/logos|partners|payments|certificates/*` keep their file names, so they get a 1-day cache. Replacing a logo shows up within a day.
   - The CSP allows only this site, Cloudflare Turnstile and the Google Maps embed. The hash of the small inline theme script is filled in automatically at build time (`build/htmlI18n.ts`).
-- `functions/api/contact.ts`: `POST /api/contact`. It validates input, checks the honeypot and Origin, verifies Turnstile server-side, and sends the email via Resend.
+- `worker/index.ts` + `worker/contact.ts`: `POST /api/contact`. It validates input, checks the honeypot and Origin, verifies Turnstile server-side, and sends the email via Resend.
 
 ---
 
@@ -143,7 +161,8 @@ Unfilled placeholders show on the page with a dashed outline so they're easy to 
 
 ```
 build/            Vite plugins: asset manifest, per-language HTML (+ /ar/ page, static first paint, CSP hashes)
-functions/api/    contact.ts (Cloudflare Pages Function)
+worker/           Cloudflare Worker: index.ts (entry), contact.ts (contact form API)
+functions/api/    contact.ts (same handler, only used if deployed on Cloudflare Pages)
 public/           _headers, _redirects, robots.txt, sitemap.xml, icons, assets/
 scripts/          generate-images.mjs (poster + OG), optimize-images.mjs
 src/
@@ -183,5 +202,5 @@ src/
   | `/ar/` | 91 | 100 | 100 | 100 |
 
 - **Widths 375 / 768 / 1440 px, EN and AR:** no horizontal overflow and no console errors. Language toggle, back/forward, pin tooltips, grid modal, certificate lightbox (zoom), dark mode persistence and reduced motion all checked.
-- **Served with the real `_headers` (via `wrangler pages dev`):** no CSP violations. Turnstile, the Google Map and both 3D canvases load.
+- **Served exactly as on Cloudflare (via `wrangler dev`):** no CSP violations. Turnstile, the Google Map and both 3D canvases load.
 - **Not yet tested:** real Safari iOS and Android Chrome devices. Please check them before launch, in particular the iOS tilt permission prompt and touch rotate/pinch on the globe.
