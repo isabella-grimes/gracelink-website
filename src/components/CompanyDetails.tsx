@@ -154,7 +154,7 @@ export function CompanyDetails({ company: c, variant = 'full', headingId, showLo
           </span>
           {c.badge.partners.map((id) => {
             const p = partnerById(id);
-            return p ? <Logo key={id} src={p.logo} name={l(p.name)} height={26} tone={onDark ? 'light' : 'auto'} /> : null;
+            return p ? <Logo key={id} src={p.logo} name={l(p.name)} height={26} tone={onDark ? 'light' : 'auto'} imgClassName={onDark ? 'invert' : 'dark:invert'} /> : null;
           })}
         </motion.div>
       )}

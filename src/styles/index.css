@@ -159,7 +159,7 @@
 
   /* Logos sit directly on the background — glow only, never a box */
   .logo-glow {
-    filter: drop-shadow(0 6px 18px rgba(11, 20, 56, 0.18));
+    filter: none; /* light backgrounds: original colours, nothing behind the logo */
   }
   .dark .logo-glow,
   .on-dark .logo-glow {

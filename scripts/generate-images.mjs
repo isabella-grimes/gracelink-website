@@ -32,6 +32,8 @@ try {
   const posterData = fs.readFileSync(out('assets/globe-poster.webp')).toString('base64');
   const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   const montserrat = fs.readFileSync(path.join(root, 'node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2')).toString('base64');
+  const groupLight = path.join(root, 'public/assets/logos/gracelink-group-light.webp');
+  const logoTag = fs.existsSync(groupLight) ? `<img class="logo" src="data:image/webp;base64,${fs.readFileSync(groupLight).toString('base64')}">` : '';
   const tajawal = fs.readFileSync(path.join(root, 'node_modules/@fontsource/tajawal/files/tajawal-arabic-700-normal.woff2')).toString('base64');
   await og.setContent(`<!doctype html><html><head><style>
     @font-face{font-family:M;src:url(data:font/woff2;base64,${montserrat}) format('woff2');font-weight:100 900}
@@ -47,9 +49,11 @@ try {
     .ar{font-family:T,sans-serif;font-size:28px;margin-top:10px;color:#E9C46A;direction:rtl;text-align:left}
     .bar{margin-top:30px;width:120px;height:4px;border-radius:4px;background:linear-gradient(90deg,#1E5BD8,#D4A017)}
     .svc{margin-top:22px;font-size:18px;color:rgba(255,255,255,.7)}
+    .logo{height:250px;width:auto;margin-bottom:6px;align-self:flex-start}
+    .haslogo h1,.haslogo .ar,.haslogo .eb{display:none}
   </style></head><body>
     <img class="globe" src="data:image/webp;base64,${posterData}">
-    <div class="txt"><div class="eb">Jeddah · Since 15 Years</div><h1>GraceLink<br>Group</h1>
+    <div class="txt${logoTag ? ' haslogo' : ''}">${logoTag}<div class="eb">Jeddah · Since 15 Years</div><h1>GraceLink<br>Group</h1>
     <div class="tag">The Name You Can Trust</div><div class="ar">غريس لينك — الاسم الذي تثق به</div><div class="bar"></div>
     <div class="svc">Travel · Umrah · Digital · Delivery · Repairs</div></div></body></html>`);
   await og.waitForTimeout(300);

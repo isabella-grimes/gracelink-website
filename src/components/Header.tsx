@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { groupLogo } from '../data/companies';
+import { groupMark } from '../data/companies';
 import { useLang } from '../i18n';
 import { scrollToTarget } from '../lib/smoothScroll';
 import { Icon } from './Icon';
@@ -88,7 +88,11 @@ export function Header() {
         }`}
       >
         <a href="#home" onClick={go('home')} className="flex shrink-0 items-center gap-2 rounded-full" aria-label={l({ en: 'GraceLink Group — home', ar: 'مجموعة غريس لينك — الرئيسية' })}>
-          <Logo src={groupLogo} name="GraceLink Group" height={scrolled ? 34 : 42} tone="light" priority className="transition-all duration-500" color="#D4A017" />
+          <Logo src={groupMark} name="GraceLink Group" height={scrolled ? 36 : 46} tone="light" priority decorative className="transition-all duration-500" color="#D4A017" />
+          <span className="flex flex-col leading-none" aria-hidden="true">
+            <span className="font-display text-[15px] font-extrabold tracking-[0.12em] text-white">GRACELINK</span>
+            <span className="mt-1 font-display text-[10px] font-bold tracking-[0.42em] text-brand-gold">GROUP</span>
+          </span>
         </a>
 
         <nav aria-label={t('nav.primary')} className="hidden lg:block">

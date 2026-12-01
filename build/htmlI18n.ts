@@ -20,11 +20,21 @@ import en from '../src/i18n/en.json';
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/** Same lookup rule as src/lib/assets.ts: match by name in any image format. */
+function resolvePublicAsset(rel: string): string | null {
+  const root = path.resolve(import.meta.dirname, '..', 'public', 'assets');
+  const base = rel.replace(/\.[a-z0-9]+$/i, '');
+  for (const candidate of [rel, ...['svg', 'webp', 'png', 'jpg'].map((e) => `${base}.${e}`)]) {
+    if (fs.existsSync(path.join(root, candidate))) return candidate;
+  }
+  return null;
+}
+
 function headFor(lang: Lang): string {
   const m = seo[lang];
   const other: Lang = lang === 'en' ? 'ar' : 'en';
   const url = site.url + m.path;
-  const jsonLd = JSON.stringify(buildJsonLd(lang)).replace(/</g, '\\u003c');
+  const jsonLd = JSON.stringify(buildJsonLd(lang, resolvePublicAsset)).replace(/</g, '\\u003c');
   return [
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,

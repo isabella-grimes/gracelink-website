@@ -255,5 +255,7 @@ export const companies: Company[] = [
 
 export const companyById = (id: CompanyId) => companies.find((c) => c.id === id)!;
 
-/** Group logo (relative to /public/assets/) */
+/** Group logo (relative to /public/assets/). Any of .svg/.webp/.png works; a `-light` file is used on dark backgrounds. */
 export const groupLogo = 'logos/gracelink-group.svg';
+/** Emblem only (the "G" with skyline, road and globe) — used in the header */
+export const groupMark = 'logos/gracelink-group-mark.svg';

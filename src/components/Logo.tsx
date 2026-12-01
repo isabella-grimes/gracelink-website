@@ -16,6 +16,8 @@ interface LogoProps {
   priority?: boolean;
   /** Accent colour for the placeholder monogram */
   color?: string;
+  /** Extra classes for the <img> only (e.g. dark-mode inversion of black logos) */
+  imgClassName?: string;
 }
 
 /**
@@ -23,8 +25,8 @@ interface LogoProps {
  * If the file is missing (per the build-time manifest) or fails to load,
  * a clean typographic placeholder with the name is shown instead.
  */
-export function Logo({ src, name, height, className = '', tone = 'auto', decorative, priority, color }: LogoProps) {
-  const meta = asset(src);
+export function Logo({ src, name, height, className = '', tone = 'auto', decorative, priority, color, imgClassName = '' }: LogoProps) {
+  const meta = asset(src, { light: tone === 'light' });
   const [failed, setFailed] = useState(false);
 
   if (!meta || failed) {
@@ -73,7 +75,7 @@ export function Logo({ src, name, height, className = '', tone = 'auto', decorat
       decoding="async"
       draggable={false}
       onError={() => setFailed(true)}
-      className={`logo-glow select-none object-contain ${className}`}
+      className={`logo-glow select-none object-contain ${className} ${imgClassName}`}
     />
   );
 }

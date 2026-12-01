@@ -22,7 +22,7 @@ const TEX_W = 1024;
 
 /** Draws the logo (or a monogram placeholder when the file is missing) into a canvas texture. */
 async function buildTexture(src: string, name: string, color: string, onDark: boolean): Promise<{ texture: CanvasTexture; aspect: number }> {
-  const meta = asset(src);
+  const meta = asset(src, { light: onDark });
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d')!;
 

@@ -64,29 +64,44 @@ npx wrangler pages dev dist           # http://localhost:8788 — serves dist/ +
 
 ---
 
-## Adding your assets
+## Assets
 
-Put your files in `public/assets/` with **exactly** these names. Any missing file is shown as a clean name placeholder, never a broken image. File existence and image sizes are detected at build time, so just rebuild after adding files.
+Files live in `public/assets/`. **Any image format works under the expected name**: `logos/labayak.svg`, `.webp` or `.png` are all picked up. A `-light` version (e.g. `gracelink-travel-light.webp`) is used automatically on dark backgrounds, such as the header and footer. A missing file shows a clean name placeholder, never a broken image. Rebuild after adding files.
 
-```
-public/assets/
-  logos/        gracelink-group.svg  gracelink-travel.svg  gracelink-digital.svg
-                gracelink-delivery.svg  gracelink-repairing.svg  labayak.svg
-  partners/     amanat-jeddah.svg  spl-saudi-post.svg  qiwa.svg  sadad.svg  muqeem.svg  mudad.svg
-                absher.svg  jawazat.svg  public-security.svg  ministry-of-transport.svg
-                saudi-electricity.svg  visa-portal.svg  snb.svg  sab.svg  alrajhi.svg  riyad-bank.svg
-  payments/     tabby.svg  tamara.svg
-  certificates/ iata-certificate.jpg  iata-logo.svg
-```
+**Already in place:**
+- **GraceLink Group:** `logos/gracelink-group(-light).webp`, plus `logos/gracelink-group-mark(-light).webp` (the emblem used in the header, favicons and the share image).
+- **GraceLink Travel & Tourism:** `logos/gracelink-travel(-light).webp`. The checkerboard baked into the supplied JPG was removed to give true transparency.
+- **IATA logo:** `certificates/iata-logo.webp`.
+- **All 18 service logos** in `partners/` and `payments/`.
 
-- **Logos must have transparent backgrounds.** They are placed directly on the page, with a soft shadow only.
-- Logos with dark text sit on the light sections. Labayak's gold mark is the one shown on navy.
-- After adding `iata-certificate.jpg`, run `npm run optimize:images`. This writes `.webp` and `.avif` versions next to it, and the site automatically serves the best format available.
+**Still needed** (placeholders are shown until then):
+
+| File | What |
+|---|---|
+| `logos/labayak.(svg/webp/png)` | Labayak gold Kaaba-cube mark |
+| `logos/gracelink-digital.*` | GraceLink Digital |
+| `logos/gracelink-delivery.*` | GraceLink Delivery |
+| `logos/gracelink-repairing.*` | GraceLink Repairing |
+| `certificates/iata-certificate.jpg` | Scan of the IATA accreditation certificate (then run `npm run optimize:images`) |
+
+Logos must have real transparency. A PNG or SVG with nothing behind it is ideal. If you only have a JPG with a fake checkerboard, see `scripts/` history or ask for the same cleanup.
+
+### Where the service logos came from
+
+| Logo | Source |
+|---|---|
+| IATA, Al Rajhi, Riyad Bank, SAB, Tabby, Tamara, SPL, Ministry of Transport, Saudi Electricity (SEC), Muqeem, KSA Visa | Each organisation's own website |
+| SADAD | Saudi Central Bank (sama.gov.sa) |
+| SNB | companieslogo.com |
+| Absher, Qiwa, Mudad, Jawazat, Public Security | iconape.com |
+| Amanat Jeddah | vectorseek.com (checkerboard removed) |
+
+These are trademarks of their owners. They are shown to identify services handled for customers, with the on-page disclaimer. Some government bodies have their own logo-use rules, so confirm you're comfortable with that use before launch, and swap in official files if any agency provides them.
 
 Other generated media:
 
 - `public/assets/textures/earth-*-{2k,1k}.webp`: Earth day, night, bump and specular maps (NASA Blue Marble, public domain). The 2K set is for desktop and the 1K set for phones.
-- `public/assets/globe-poster.webp` and `public/og-image.jpg`: the static globe (the LCP image shown before the 3D globe loads) and the social share card. To regenerate them after changing the globe or the branding, run `npm run build && npx vite preview --port 4173`, then `node scripts/generate-images.mjs` (needs Playwright with Chromium).
+- `public/assets/globe-poster.webp` and `public/og-image.jpg`: the static globe (the LCP image shown before the 3D globe loads) and the social share card, which uses the group logo. To regenerate them after changing the globe or the branding, run `npm run build && npx vite preview --port 4173`, then `node scripts/generate-images.mjs` (needs Playwright with Chromium).
 
 ---
 

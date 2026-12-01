@@ -12,7 +12,7 @@ export function Partners() {
       <div className="container">
         <SectionHeading id="partners-title" align="center" eyebrow={t('partners.eyebrow')} title={t('partners.title')} intro={t('partners.subtitle')} />
       </div>
-      <div className="mt-14">
+      <div className="mt-14 py-2 dark:bg-[#F7F8FC] dark:py-10">
         <LogoMarquee rowA={rowA} rowB={rowB} />
       </div>
       <p className="container mt-12 max-w-3xl text-center text-sm text-muted">{t('partners.disclaimer')}</p>

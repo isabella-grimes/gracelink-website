@@ -10,16 +10,39 @@ export interface AssetMeta {
   height?: number;
 }
 
-export function asset(rel: string): AssetMeta | null {
+const EXTENSIONS = ['svg', 'webp', 'png', 'avif', 'jpg', 'jpeg'];
+
+function exact(rel: string): AssetMeta | null {
   const info = manifest[rel];
   if (!info) return null;
   return { url: `/assets/${rel}`, width: info.w, height: info.h };
 }
 
+/**
+ * Find an asset by name, whatever format it was saved in: `logos/labayak.svg`
+ * also matches `logos/labayak.webp` / `.png`. With `light: true` a
+ * `-light` variant (for dark backgrounds) is preferred when it exists.
+ */
+export function asset(rel: string, opts: { light?: boolean } = {}): AssetMeta | null {
+  const base = rel.replace(/\.[a-z0-9]+$/i, '');
+  const bases = opts.light ? [`${base}-light`, base] : [base];
+  for (const b of bases) {
+    if (b === base) {
+      const direct = exact(rel);
+      if (direct) return direct;
+    }
+    for (const ext of EXTENSIONS) {
+      const found = exact(`${b}.${ext}`);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 /** First existing file among candidates (e.g. prefer .avif → .webp → .jpg). */
 export function firstAsset(...rels: string[]): AssetMeta | null {
   for (const rel of rels) {
-    const found = asset(rel);
+    const found = exact(rel);
     if (found) return found;
   }
   return null;
@@ -28,5 +51,5 @@ export function firstAsset(...rels: string[]): AssetMeta | null {
 /** Alternative-format siblings of a raster file, best first. */
 export function rasterCandidates(rel: string): string[] {
   const base = rel.replace(/\.(jpe?g|png|webp|avif)$/i, '');
-  return [`${base}.avif`, `${base}.webp`, rel];
+  return [`${base}.avif`, `${base}.webp`, rel, `${base}.png`];
 }

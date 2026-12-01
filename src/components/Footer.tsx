@@ -18,7 +18,7 @@ export function Footer() {
       <div className="container relative py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Logo src={groupLogo} name="GraceLink Group" height={64} tone="light" color="#D4A017" />
+            <Logo src={groupLogo} name="GraceLink Group" height={132} tone="light" color="#D4A017" />
             <p className="mt-5 max-w-sm font-display text-lg font-semibold text-white/90">{l(site.tagline)}</p>
             {socials.length > 0 && (
               <div className="mt-6">
@@ -54,7 +54,7 @@ export function Footer() {
             <ul className="mt-4 space-y-4">
               {companies.map((c) => (
                 <li key={c.id}>
-                  <Logo src={c.logo} name={l(c.name)} height={40} tone="light" color={c.color} className="max-w-[200px]" />
+                  <Logo src={c.logo} name={l(c.name)} height={56} tone="light" color={c.color} className="max-w-[200px]" />
                 </li>
               ))}
             </ul>

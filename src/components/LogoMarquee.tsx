@@ -1,15 +1,23 @@
 import type { Partner } from '../data/partners';
 import { useLang } from '../i18n';
+import { asset } from '../lib/assets';
 import { useReducedMotion } from '../lib/media';
 import { Logo } from './Logo';
+
+/** Optical sizing: square emblems need more height than wide wordmarks to look equally big. */
+function opticalHeight(rel: string): number {
+  const meta = asset(rel);
+  const ratio = meta?.width && meta?.height ? meta.width / meta.height : 3;
+  return ratio < 1.3 ? 62 : ratio < 2.2 ? 50 : ratio < 3.5 ? 42 : 34;
+}
 
 function Row({ items, reverse, duration }: { items: Partner[]; reverse?: boolean; duration: number }) {
   const { l } = useLang();
   const list = (copy: number) => (
     <ul className="flex shrink-0 items-center gap-14 pe-14 md:gap-20 md:pe-20" aria-hidden={copy > 0 || undefined}>
       {items.map((p) => (
-        <li key={`${p.id}-${copy}`} className="flex h-16 shrink-0 items-center">
-          <Logo src={p.logo} name={l(p.name)} height={44} decorative={copy > 0} className="max-w-[180px] opacity-90 transition-opacity hover:opacity-100" />
+        <li key={`${p.id}-${copy}`} className="flex h-20 shrink-0 items-center">
+          <Logo src={p.logo} name={l(p.name)} height={opticalHeight(p.logo)} decorative={copy > 0} className="max-w-[190px] opacity-90 transition-opacity hover:opacity-100" />
         </li>
       ))}
     </ul>
@@ -36,7 +44,7 @@ export function LogoMarquee({ rowA, rowB }: { rowA: Partner[]; rowB: Partner[] }
       <ul className="flex flex-wrap items-center justify-center gap-x-12 gap-y-8">
         {[...rowA, ...rowB].map((p) => (
           <li key={p.id} className="flex h-16 items-center">
-            <Logo src={p.logo} name={l(p.name)} height={44} />
+            <Logo src={p.logo} name={l(p.name)} height={opticalHeight(p.logo)} />
           </li>
         ))}
       </ul>

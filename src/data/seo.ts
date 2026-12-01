@@ -27,8 +27,16 @@ export type Lang = keyof typeof seo;
 
 export const ogImage = `${site.url}/og-image.jpg`;
 
-/** schema.org JSON-LD for the group and its companies. */
-export function buildJsonLd(lang: Lang) {
+/**
+ * schema.org JSON-LD for the group and its companies.
+ * @param resolveAsset maps a path under /assets/ to the file that really exists
+ *        (any format), or null — so JSON-LD never points at a missing logo.
+ */
+export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | null = (rel) => rel) {
+  const assetUrl = (rel: string) => {
+    const found = resolveAsset(rel);
+    return found ? `${site.url}/assets/${found}` : undefined;
+  };
   const l = (v: { en: string; ar: string }) => v[lang];
   const telephones = site.phones.map((p) => p.tel);
   const address = {
@@ -46,7 +54,7 @@ export function buildJsonLd(lang: Lang) {
       name: l(c.name),
       alternateName: c.id === 'travel' ? undefined : c.name[lang === 'en' ? 'ar' : 'en'],
       description: l(c.pitch),
-      logo: `${site.url}/assets/${c.logo}`,
+      logo: assetUrl(c.logo),
       telephone: `+${c.whatsapp}`,
       ...(isPlaceholder(c.url) ? {} : { url: c.url }),
       parentOrganization: { '@id': `${site.url}/#organization` },
@@ -80,7 +88,7 @@ export function buildJsonLd(lang: Lang) {
     alternateName: site.name[lang === 'en' ? 'ar' : 'en'],
     slogan: l(site.tagline),
     url: site.url + seo[lang].path,
-    logo: `${site.url}/assets/logos/gracelink-group.svg`,
+    logo: assetUrl('logos/gracelink-group.svg'),
     image: ogImage,
     telephone: telephones[0],
     contactPoint: site.phones.map((p) => ({
