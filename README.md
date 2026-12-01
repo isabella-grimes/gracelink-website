@@ -84,7 +84,7 @@ Files live in `public/assets/`. **Any image format works under the expected name
 | `logos/gracelink-repairing.*` | GraceLink Repairing |
 | `certificates/iata-certificate.jpg` | Scan of the IATA accreditation certificate (then run `npm run optimize:images`) |
 
-Logos must have real transparency. A PNG or SVG with nothing behind it is ideal. If you only have a JPG with a fake checkerboard, see `scripts/` history or ask for the same cleanup.
+Logos must have real transparency. A PNG or SVG with nothing behind it is ideal. If you only have a JPG with a fake checkerboard, clean it with `python3 scripts/remove-checkerboard.py in.jpg out.png` (add `--mode multi` for multi-colour logos).
 
 ### Where the service logos came from
 
