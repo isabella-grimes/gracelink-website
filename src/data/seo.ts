@@ -46,6 +46,12 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     postalCode: site.address.postalCode,
     addressCountry: 'SA',
   };
+  const openingHoursSpecification = {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: site.openingDays,
+    opens: site.opens,
+    closes: site.closes,
+  };
   const sameAs = site.social.filter((s) => !isPlaceholder(s.url)).map((s) => s.url);
 
   const subOrganization = companies.map((c) => {
@@ -66,6 +72,7 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
         address,
         areaServed: 'SA',
         priceRange: '$$',
+        openingHoursSpecification,
         ...(isPlaceholder(site.iataNumber)
           ? {}
           : { identifier: { '@type': 'PropertyValue', propertyID: 'IATA', value: site.iataNumber } }),
@@ -92,6 +99,7 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     logo: assetUrl('logos/gracelink-group.svg'),
     image: ogImage,
     telephone: telephones[0],
+    openingHoursSpecification,
     contactPoint: site.phones.map((p) => ({
       '@type': 'ContactPoint',
       telephone: p.tel,

@@ -221,7 +221,7 @@ function ChevronAccent({ weight, animate, color }: { weight: Weight; animate: bo
   });
 
   return (
-    <group ref={group} position={[1.2, -0.1, -0.9]} scale={0.6}>
+    <group ref={group} position={[1.42, -0.55, -1.1]} scale={0.5}>
       {mats.map((mat, k) => (
         <mesh key={k} ref={(el) => void (meshes.current[k] = el)} geometry={geometry} material={mat} />
       ))}
@@ -389,7 +389,7 @@ function RoofAccent({ weight, animate, color }: { weight: Weight; animate: boole
   });
 
   return (
-    <group ref={group} position={[0.95, -0.75, -1]} scale={0.5}>
+    <group ref={group} position={[1.38, -1.12, -1.2]} scale={0.34}>
       <Line ref={line as never} points={points} color={color} lineWidth={3} transparent toneMapped={false} />
       {toolMats.map((m, k) => (
         <group key={k} ref={(el) => void (sprites.current[k] = el)} position={ringPositions[k]}>

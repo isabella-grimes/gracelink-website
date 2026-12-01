@@ -92,15 +92,9 @@ Files live in `public/assets/`. **Any image format works under the expected name
 - **IATA logo:** `certificates/iata-logo.webp`.
 - **All 18 service logos** in `partners/` and `payments/`.
 
-**Still needed** (placeholders are shown until then):
+**Company logos** (in `logos/`): Labayak comes from labayak.com, and Digital, Delivery ("Logistics Services") and Repairing ("Repair & Maintenance") come from gracelinkdigital.com and glgoc.com. Those sites only had white-text versions, so the navy-text versions for light backgrounds were made from them; the originals are the `-light` files.
 
-| File | What |
-|---|---|
-| `logos/labayak.(svg/webp/png)` | Labayak gold Kaaba-cube mark |
-| `logos/gracelink-digital.*` | GraceLink Digital |
-| `logos/gracelink-delivery.*` | GraceLink Delivery |
-| `logos/gracelink-repairing.*` | GraceLink Repairing |
-| `certificates/iata-certificate.jpg` | Scan of the IATA accreditation certificate (then run `npm run optimize:images`) |
+**Still needed:** `certificates/iata-certificate.jpg`, a scan of the IATA accreditation certificate (then run `npm run optimize:images`).
 
 Logos must have real transparency. A PNG or SVG with nothing behind it is ideal. If you only have a JPG with a fake checkerboard, clean it with `python3 scripts/remove-checkerboard.py in.jpg out.png` (add `--mode multi` for multi-colour logos).
 
@@ -145,10 +139,9 @@ Unfilled placeholders show on the page with a dashed outline so they're easy to 
 |---|---|---|
 | `{{IATA_NUMBER}}` | `src/data/site.ts` → `iataNumber` | Shown in the IATA section; also added to JSON-LD once filled |
 | `{{CLIENTS}}` | `site.ts` → `clients` | Digits only, e.g. `25000`. The counter animates once it's a number |
-| `{{HOURS}}` | `site.ts` → `hours` (EN + AR) | e.g. `Sat–Thu · 9:00 AM – 10:00 PM` |
 | `{{SOCIAL_LINKS}}` | `site.ts` → `social[]` | One URL per platform. Icons appear only for filled links; delete platforms you don't use |
 | `{{LANGUAGES}}` | `site.ts` → `languages` | Pre-filled with Arabic · English · Urdu · Hindi; adjust if needed |
-| `{{COMPANY_URL}}` | `src/data/companies.ts` → `url` (Travel, Digital, Delivery, Repairing) | The "Visit website" button appears once filled. Labayak already links to https://labayak.com |
+| `{{COMPANY_URL}}` | `src/data/companies.ts` → `url` (Travel, Delivery, Repairing) | The "Visit website" button appears once filled. Labayak links to https://labayak.com and Digital to https://gracelinkdigital.com |
 | `{{MILESTONE_YEAR}}` | `src/data/timeline.ts` → `year` (7 milestones) | Calendar year, e.g. `2011` |
 | `{{MILESTONE_TEXT}}` | `src/data/timeline.ts` → `text` (EN + AR, 7 milestones) | One sentence per milestone |
 

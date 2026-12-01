@@ -59,7 +59,11 @@ export const site = {
     mapLink: 'https://share.google/upwdITcHIt7XHIQPt',
   },
 
-  hours: { en: '{{HOURS}}', ar: '{{HOURS}}' } as L,
+  hours: { en: 'Sat–Thu · 9:00 AM – 10:00 PM', ar: 'السبت – الخميس · 9:00 ص – 10:00 م' } as L,
+  /** Machine-readable opening hours (structured data) */
+  openingDays: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+  opens: '09:00',
+  closes: '22:00',
 
   /** Spoken languages for "Bilingual Support" — {{LANGUAGES}}: confirm / extend this list. */
   languages: {

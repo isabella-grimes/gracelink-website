@@ -1,15 +1,8 @@
 import type { Partner } from '../data/partners';
 import { useLang } from '../i18n';
-import { asset } from '../lib/assets';
+import { opticalHeight } from '../lib/assets';
 import { useReducedMotion } from '../lib/media';
 import { Logo } from './Logo';
-
-/** Optical sizing: square emblems need more height than wide wordmarks to look equally big. */
-function opticalHeight(rel: string): number {
-  const meta = asset(rel);
-  const ratio = meta?.width && meta?.height ? meta.width / meta.height : 3;
-  return ratio < 1.3 ? 62 : ratio < 2.2 ? 50 : ratio < 3.5 ? 42 : 34;
-}
 
 function Row({ items, reverse, duration }: { items: Partner[]; reverse?: boolean; duration: number }) {
   const { l } = useLang();

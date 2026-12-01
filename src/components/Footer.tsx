@@ -1,6 +1,7 @@
 import { companies, groupLogo } from '../data/companies';
 import { isPlaceholder, site } from '../data/site';
 import { useLang } from '../i18n';
+import { opticalHeight } from '../lib/assets';
 import { scrollToTarget } from '../lib/smoothScroll';
 import { NAV_SECTIONS } from './Header';
 import { Icon } from './Icon';
@@ -51,10 +52,10 @@ export function Footer() {
 
           <div className="md:col-span-3">
             <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">{t('footer.companies')}</p>
-            <ul className="mt-4 space-y-4">
+            <ul className="mt-4 space-y-5">
               {companies.map((c) => (
                 <li key={c.id}>
-                  <Logo src={c.logo} name={l(c.name)} height={56} tone="light" color={c.color} className="max-w-[200px]" />
+                  <Logo src={c.logo} name={l(c.name)} height={opticalHeight(c.logo, 1.35, { light: true })} tone="light" color={c.color} className="max-w-[210px]" />
                 </li>
               ))}
             </ul>

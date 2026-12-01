@@ -53,3 +53,14 @@ export function rasterCandidates(rel: string): string[] {
   const base = rel.replace(/\.(jpe?g|png|webp|avif)$/i, '');
   return [`${base}.avif`, `${base}.webp`, rel, `${base}.png`];
 }
+
+/**
+ * Optical sizing: square emblems need more height than wide wordmarks to look
+ * equally big. `scale` multiplies the default sizes (62/50/42/34 px).
+ */
+export function opticalHeight(rel: string, scale = 1, opts: { light?: boolean } = {}): number {
+  const meta = asset(rel, opts);
+  const ratio = meta?.width && meta?.height ? meta.width / meta.height : 3;
+  const h = ratio < 1.3 ? 62 : ratio < 2.2 ? 50 : ratio < 3.5 ? 42 : 34;
+  return Math.round(h * scale);
+}

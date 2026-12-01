@@ -83,7 +83,7 @@ async function buildTexture(src: string, name: string, color: string, onDark: bo
 }
 
 /** A transparent logo floating in 3D with a soft bob; tilt/parallax come from the parent stage. */
-export function FloatingLogo({ src, name, color, maxWidth = 2.6, maxHeight = 1.5, weight, animate, onDark = false }: FloatingLogoProps) {
+export function FloatingLogo({ src, name, color, maxWidth = 2.3, maxHeight = 1.5, weight, animate, onDark = false }: FloatingLogoProps) {
   const group = useRef<Group>(null);
   const mesh = useRef<Mesh>(null);
   const [tex, setTex] = useState<{ texture: CanvasTexture; aspect: number } | null>(null);
