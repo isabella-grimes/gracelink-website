@@ -12,5 +12,14 @@
     // Only the contact API runs the Worker; everything else is served as a static asset
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Plain (non-secret) settings. Secrets (TURNSTILE_SECRET, RESEND_API_KEY) are set in the
+  // Cloudflare dashboard and are never stored here. keep_vars stops deploys from removing
+  // variables you add in the dashboard (CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL).
+  "keep_vars": true,
+  "vars": {
+    // Turnstile tokens are only accepted when issued on these frontend hostnames.
+    // Add your *.workers.dev hostname here too if you test on it. Never add localhost.
+    "TURNSTILE_HOSTNAMES": "gracelinkgroup.com,www.gracelinkgroup.com"
+  }
 }

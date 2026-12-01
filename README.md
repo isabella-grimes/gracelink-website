@@ -34,32 +34,31 @@ The repo includes `wrangler.jsonc`, so Cloudflare deploys it without guessing:
 
    Every push to `main` deploys automatically.
 
-3. Add the contact form settings. There are two places:
-
-   **Build variables** (Settings → Build → Variables and secrets). These are baked into the page at build time:
-
-   | Name | Value |
-   |---|---|
-   | `VITE_TURNSTILE_SITE_KEY` | Turnstile *site* key (public) |
-
-   **Worker variables and secrets** (Settings → Variables and Secrets). These are read by `/api/contact` at runtime:
+3. Add the contact form settings in **your Worker → Settings → Variables and Secrets**. These are read by `/api/contact` at runtime:
 
    | Name | Type | Value |
    |---|---|---|
-   | `TURNSTILE_SECRET_KEY` | Secret | Turnstile *secret* key |
-   | `RESEND_API_KEY` | Secret | API key from [resend.com](https://resend.com) |
+   | `TURNSTILE_SECRET` | **Secret** | Turnstile *secret* key for site key `0x4AAAAAAGbRLM1Xp0a45arO` |
+   | `RESEND_API_KEY` | **Secret** | API key from [resend.com](https://resend.com) |
    | `CONTACT_TO_EMAIL` | Text | Inbox that receives enquiries |
    | `CONTACT_FROM_EMAIL` | Text | Verified sender, e.g. `GraceLink Website <website@gracelinkgroup.com>` |
 
-   - **Turnstile widget:** create it under **Cloudflare dashboard → Turnstile → Add widget**, with hostnames `gracelinkgroup.com`, `www.gracelinkgroup.com` and your `*.workers.dev` address.
-   - **Resend:** verify the `gracelinkgroup.com` domain so you can send from it.
-   - **Retry the build** after adding `VITE_TURNSTILE_SITE_KEY`.
-   - **Until the keys are set,** the form uses Cloudflare's test key and the server replies `503 not_configured`. Visitors are then offered a **"Send it on WhatsApp instead"** button, so no enquiry is lost.
+   Already in the code, so there's nothing to set for them:
+   - **Turnstile site key:** the widget uses `0x4AAAAAAGbRLM1Xp0a45arO`, set in `src/components/Turnstile.tsx`. Production builds use it automatically; `npm run dev` and `npm run cf:dev` use Cloudflare's always-pass test key.
+   - **Hostname allowlist:** `TURNSTILE_HOSTNAMES` in `wrangler.jsonc` is `gracelinkgroup.com,www.gracelinkgroup.com`. Tokens issued anywhere else are rejected. If you also test on your `*.workers.dev` address, add that hostname there (and to the widget's hostnames in the Turnstile dashboard). Never add `localhost` to production.
+
+   How `/api/contact` checks a submission:
+   - It runs Cloudflare's siteverify before anything else.
+   - It requires `success`, the action `contact` and an allowed hostname.
+   - It rejects on any network or API error ("fails closed"). Each token works once.
+   - If `TURNSTILE_SECRET` is missing, it replies `503 not_configured` and the form offers **"Send it on WhatsApp instead"**.
+   - **Resend:** verify the `gracelinkgroup.com` domain so you can send from it. If the email settings are missing, a verified enquiry also gets the WhatsApp fallback.
 
 4. Set up the custom domain (**your Worker → Settings → Domains & Routes → Add → Custom domain**):
    - Add `gracelinkgroup.com` and `www.gracelinkgroup.com`. Cloudflare creates the DNS records.
    - Any existing A/CNAME record for those names must be removed first. Today they point to `104.248.218.59`. Leave `erp.*` and the Titan MX/SPF records alone.
    - Redirect `www` to the apex: **Rules → Redirect Rules → Create rule** (template "Redirect from WWW to root").
+   - The Turnstile widget's hostnames must include `gracelinkgroup.com` and `www.gracelinkgroup.com`.
 
 ### Test locally exactly as on Cloudflare
 

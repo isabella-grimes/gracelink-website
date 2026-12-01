@@ -7,7 +7,9 @@
  * 3. Sends the enquiry by email through the Resend API
  *
  * Secrets (Pages → Settings → Variables and Secrets — never in client code):
- *   TURNSTILE_SECRET_KEY   Turnstile secret key
+ *   TURNSTILE_SECRET       Turnstile secret key (secret)
+ *   TURNSTILE_HOSTNAMES    Comma-separated frontend hostnames the token must come from
+ *                          (set in wrangler.jsonc "vars"; never include localhost in production)
  *   RESEND_API_KEY         Resend API key (https://resend.com)
  *   CONTACT_TO_EMAIL       Inbox that receives enquiries
  *   CONTACT_FROM_EMAIL     Verified sender, e.g. "GraceLink Website <website@gracelinkgroup.com>"
@@ -16,7 +18,10 @@
  */
 
 export interface ContactEnv {
-  TURNSTILE_SECRET_KEY: string;
+  TURNSTILE_SECRET?: string;
+  /** Deprecated name, still accepted */
+  TURNSTILE_SECRET_KEY?: string;
+  TURNSTILE_HOSTNAMES?: string;
   RESEND_API_KEY: string;
   CONTACT_TO_EMAIL: string;
   CONTACT_FROM_EMAIL: string;
@@ -44,15 +49,49 @@ const escapeHtml = (s: string) =>
 
 const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max) : '');
 
-async function verifyTurnstile(token: string, secret: string, ip: string | null): Promise<boolean> {
-  const form = new FormData();
-  form.append('secret', secret);
-  form.append('response', token);
-  if (ip) form.append('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
-  if (!res.ok) return false;
-  const data = (await res.json()) as { success?: boolean };
-  return data.success === true;
+/** The widget's `data-action` for the contact form (must match src/components/ContactForm.tsx). */
+export const TURNSTILE_ACTION = 'contact';
+
+/** Cloudflare's documented test secrets — they return a fixed hostname/action, so those checks are skipped. */
+const TEST_SECRETS = new Set([
+  '1x0000000000000000000000000000000AA', // always passes
+  '2x0000000000000000000000000000000AA', // always fails
+  '3x0000000000000000000000000000000AA', // "token already spent"
+]);
+const isTestSecret = (secret: string) => TEST_SECRETS.has(secret);
+
+/**
+ * Canonical Turnstile siteverify. Fails closed on any network/HTTP/parse error and
+ * requires success === true, the expected action and an approved frontend hostname.
+ */
+async function verifyTurnstile(token: string, secret: string, hostnamesVar: string | undefined, ip: string | null): Promise<boolean> {
+  const expectedHostnames = new Set(
+    (hostnamesVar ?? '')
+      .split(',')
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean),
+  );
+  const testMode = isTestSecret(secret);
+  if (!token || token.length > 2048 || (!testMode && expectedHostnames.size === 0)) return false;
+
+  let result: { success?: boolean; action?: string; hostname?: string };
+  try {
+    const body = new URLSearchParams({ secret, response: token });
+    if (ip) body.set('remoteip', ip);
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return false;
+    result = (await res.json()) as typeof result;
+  } catch {
+    return false;
+  }
+  if (result.success !== true) return false;
+  if (testMode) return true;
+  return result.action === TURNSTILE_ACTION && expectedHostnames.has(String(result.hostname ?? '').toLowerCase());
 }
 
 export async function handleContact(request: Request, env: ContactEnv): Promise<Response> {
@@ -87,12 +126,16 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
   if (!name || !PHONE_RE.test(phone) || !(company in COMPANIES) || !message) return json({ ok: false, error: 'invalid_fields' }, 422);
   if (!token) return json({ ok: false, error: 'captcha_required' }, 400);
 
-  if (!env.TURNSTILE_SECRET_KEY || !env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
+  const turnstileSecret = env.TURNSTILE_SECRET || env.TURNSTILE_SECRET_KEY;
+  if (!turnstileSecret) return json({ ok: false, error: 'not_configured' }, 503);
+
+  // Bot check first — nothing below runs for an unverified request
+  const human = await verifyTurnstile(token, turnstileSecret, env.TURNSTILE_HOSTNAMES, request.headers.get('CF-Connecting-IP'));
+  if (!human) return json({ ok: false, error: 'captcha_failed' }, 403);
+
+  if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
     return json({ ok: false, error: 'not_configured' }, 503);
   }
-
-  const human = await verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, request.headers.get('CF-Connecting-IP')).catch(() => false);
-  if (!human) return json({ ok: false, error: 'captcha_failed' }, 403);
 
   const companyName = COMPANIES[company];
   const html = `

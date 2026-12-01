@@ -1,5 +1,6 @@
 # Secrets for `npm run cf:dev` (copy to .dev.vars, never commit).
-TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+TURNSTILE_HOSTNAMES=localhost,127.0.0.1
 RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
 CONTACT_TO_EMAIL=info@gracelinkgroup.com
 CONTACT_FROM_EMAIL=GraceLink Website <website@gracelinkgroup.com>

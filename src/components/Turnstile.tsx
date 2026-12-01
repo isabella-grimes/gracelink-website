@@ -11,9 +11,14 @@ declare global {
 }
 
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-/** Cloudflare's always-pass test key — used only when VITE_TURNSTILE_SITE_KEY is not set. */
+/** GraceLink Turnstile widget (public site key — safe to ship in the bundle). */
+const PRODUCTION_SITE_KEY = '0x4AAAAAAGbRLM1Xp0a45arO';
+/** Cloudflare's always-pass test key, used by `npm run dev` / `cf:dev` so local forms work. */
 const TEST_SITE_KEY = '1x00000000000000000000AA';
-export const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || TEST_SITE_KEY;
+/** Must match TURNSTILE_ACTION in worker/contact.ts */
+export const TURNSTILE_ACTION = 'contact';
+export const TURNSTILE_SITE_KEY =
+  import.meta.env.VITE_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? TEST_SITE_KEY : PRODUCTION_SITE_KEY);
 
 let loader: Promise<void> | null = null;
 function loadScript(): Promise<void> {
@@ -53,6 +58,7 @@ export function Turnstile({ onToken, lang, theme, resetKey }: { onToken: (token:
             if (cancelled || !window.turnstile || !ref.current) return;
             widgetId.current = window.turnstile.render(ref.current, {
               sitekey: TURNSTILE_SITE_KEY,
+              action: TURNSTILE_ACTION,
               language: lang,
               theme,
               appearance: 'always',
