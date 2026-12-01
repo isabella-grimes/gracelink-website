@@ -1,0 +1,146 @@
+{
+  "skip": "Skip to content",
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "companies": "Companies",
+    "iata": "IATA",
+    "partners": "Services",
+    "why": "Why Us",
+    "contact": "Contact",
+    "menu": "Open menu",
+    "closeMenu": "Close menu",
+    "primary": "Primary",
+    "switchTo": "العربية",
+    "switchToLabel": "التبديل إلى العربية",
+    "themeDark": "Switch to dark theme",
+    "themeLight": "Switch to light theme"
+  },
+  "preloader": {
+    "loading": "Loading GraceLink Group",
+    "skip": "Skip"
+  },
+  "hero": {
+    "eyebrow": "Jeddah · Saudi Arabia · Since 15 Years",
+    "title": "GraceLink Group",
+    "subtitle": "15 Years of Trusted Service — Travel, Digital, Delivery, Repairs & Umrah",
+    "ctaExplore": "Explore Our Companies",
+    "ctaContact": "Contact Us",
+    "hint": "Drag to explore · Pinch or Ctrl + scroll to zoom",
+    "hintTouch": "Swipe sideways to spin · Pinch to zoom",
+    "servicesHere": "Services here",
+    "globeLabel": "Interactive globe showing GraceLink locations and pilgrim flight routes into Jeddah and Madinah",
+    "scroll": "Scroll"
+  },
+  "about": {
+    "eyebrow": "About the Group",
+    "title": "Fifteen years of being the name people trust",
+    "p1": "GraceLink Group began fifteen years ago as a single travel and government-services office in Jeddah — a place where families, workers and businesses could get tickets issued, visas processed and official paperwork done by people who knew them by name.",
+    "p2": "That reputation grew into a group. Today GraceLink is an IATA-accredited travel agency, an Umrah brand serving pilgrims from across the world, a digital agency growing Saudi brands, a delivery service and a maintenance company — five companies held together by one promise.",
+    "counters": {
+      "years": "Years of service",
+      "companies": "Companies",
+      "clients": "Happy clients",
+      "iata": "Accredited agency"
+    },
+    "timelineTitle": "Our journey",
+    "timelineHint": "Keep scrolling to travel through the years",
+    "year": "Year {{n}}"
+  },
+  "companies": {
+    "eyebrow": "Our Companies",
+    "title": "One group. Every service.",
+    "subtitle": "Five companies, one standard of care. Scroll through each one — or switch to the grid to see them all at once.",
+    "viewShowcase": "Showcase",
+    "viewGrid": "Grid",
+    "viewLabel": "Choose how to view the companies",
+    "services": "Services",
+    "govServices": "Government e-services",
+    "bankServices": "Bank services liaison",
+    "contactCompany": "Contact this company",
+    "visitWebsite": "Visit website",
+    "details": "View details",
+    "close": "Close",
+    "enableMotion": "Enable tilt motion",
+    "counter": "{{current}} of {{total}}",
+    "jumpTo": "Show {{name}}"
+  },
+  "iata": {
+    "eyebrow": "Certification",
+    "title": "IATA Accredited Travel Agency",
+    "text": "GraceLink Travel & Tourism is accredited by the International Air Transport Association (IATA).",
+    "codeLabel": "IATA Code",
+    "verified": "Verified",
+    "view": "View certificate",
+    "certificateAlt": "Official IATA accreditation certificate of GraceLink Travel & Tourism",
+    "certificatePending": "Certificate scan coming soon",
+    "lightboxLabel": "IATA certificate, full screen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "close": "Close",
+    "points": [
+      "Tickets issued directly on airline systems",
+      "Bonded and audited to international standards",
+      "Your money protected by IATA settlement (BSP)"
+    ]
+  },
+  "partners": {
+    "eyebrow": "Trusted Services",
+    "title": "Services We Handle For You",
+    "subtitle": "Government transactions, bank errands and flexible payments — done for you in one visit.",
+    "disclaimer": "Logos identify the government, banking and payment services we process on your behalf. They do not indicate an official partnership."
+  },
+  "why": {
+    "eyebrow": "Why GraceLink",
+    "title": "Trust, earned every day",
+    "items": {
+      "experience": { "title": "15 Years of Experience", "text": "A decade and a half of serving families, pilgrims and businesses from the heart of Jeddah." },
+      "iata": { "title": "IATA Accredited", "text": "Internationally accredited ticketing, so your bookings are issued correctly and protected." },
+      "oneGroup": { "title": "One Group, Every Service", "text": "Travel, Umrah, digital, delivery and repairs — one trusted number for all of it." },
+      "languages": { "title": "Multilingual Support", "text": "Talk to us in your language:" }
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Let's talk",
+    "subtitle": "Call, WhatsApp or send a message — we usually reply within the hour during working hours.",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "address": "Office",
+    "hours": "Working hours",
+    "mapTitle": "Map showing the GraceLink Group office in Jeddah",
+    "loadMap": "Show map",
+    "form": {
+      "title": "Send us a message",
+      "name": "Full name",
+      "phone": "Phone number",
+      "company": "Company of interest",
+      "companyPlaceholder": "Select a company",
+      "message": "Message",
+      "submit": "Send message",
+      "sending": "Sending…",
+      "success": "Thank you! Your message has been sent. We'll be in touch soon.",
+      "error": "We couldn't send your message right now.",
+      "fallback": "Send it on WhatsApp instead",
+      "required": "Please fill in this field.",
+      "invalidPhone": "Please enter a valid phone number.",
+      "captcha": "Please complete the security check.",
+      "privacy": "We only use your details to reply to your enquiry."
+    }
+  },
+  "footer": {
+    "quickLinks": "Quick links",
+    "companies": "Our companies",
+    "contact": "Contact",
+    "cr": "CR No.",
+    "vat": "VAT No.",
+    "rights": "© 2026 GraceLink Group. All rights reserved.",
+    "social": "Follow us",
+    "backToTop": "Back to top"
+  },
+  "common": {
+    "whatsappFab": "Chat with GraceLink on WhatsApp",
+    "opensNewTab": "(opens in a new tab)",
+    "logo": "{{name}} logo"
+  }
+}

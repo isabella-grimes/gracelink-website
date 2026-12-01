@@ -1,0 +1,98 @@
+import { companies } from './companies';
+import { isPlaceholder, site } from './site';
+
+/** Per-language <head> metadata. Used at build time (vite.config.ts) and at runtime. */
+export const seo = {
+  en: {
+    path: '/',
+    lang: 'en',
+    dir: 'ltr',
+    locale: 'en_US',
+    title: 'GraceLink Group — The Name You Can Trust | Travel, Umrah, Digital, Delivery & Repairs in Jeddah',
+    description:
+      'GraceLink Group: 15 years of trusted service from Jeddah. IATA-accredited travel & tourism, Labayak Umrah services, GraceLink Digital, Delivery and Repairing — one group, every service.',
+  },
+  ar: {
+    path: '/ar/',
+    lang: 'ar',
+    dir: 'rtl',
+    locale: 'ar_SA',
+    title: 'مجموعة غريس لينك — الاسم الذي تثق به | سفر وعمرة وتسويق رقمي وتوصيل وصيانة في جدة',
+    description:
+      'مجموعة غريس لينك: 15 عامًا من الخدمة الموثوقة من جدة. سفر وسياحة معتمدة من IATA، خدمات العمرة من لبّيك، غريس لينك الرقمية، التوصيل والصيانة — مجموعة واحدة لكل خدماتك.',
+  },
+} as const;
+
+export type Lang = keyof typeof seo;
+
+export const ogImage = `${site.url}/og-image.jpg`;
+
+/** schema.org JSON-LD for the group and its companies. */
+export function buildJsonLd(lang: Lang) {
+  const l = (v: { en: string; ar: string }) => v[lang];
+  const telephones = site.phones.map((p) => p.tel);
+  const address = {
+    '@type': 'PostalAddress',
+    ...(isPlaceholder(site.address.street.en) ? {} : { streetAddress: l(site.address.street) }),
+    addressLocality: lang === 'ar' ? 'جدة' : 'Jeddah',
+    addressCountry: 'SA',
+  };
+  const sameAs = site.social.filter((s) => !isPlaceholder(s.url)).map((s) => s.url);
+
+  const subOrganization = companies.map((c) => {
+    const base = {
+      '@type': c.id === 'travel' ? 'TravelAgency' : 'Organization',
+      '@id': `${site.url}/#${c.id}`,
+      name: l(c.name),
+      alternateName: c.id === 'travel' ? undefined : c.name[lang === 'en' ? 'ar' : 'en'],
+      description: l(c.pitch),
+      logo: `${site.url}/assets/${c.logo}`,
+      telephone: `+${c.whatsapp}`,
+      ...(isPlaceholder(c.url) ? {} : { url: c.url }),
+      parentOrganization: { '@id': `${site.url}/#organization` },
+    };
+    if (c.id === 'travel') {
+      return {
+        ...base,
+        address,
+        areaServed: 'SA',
+        priceRange: '$$',
+        ...(isPlaceholder(site.iataNumber)
+          ? {}
+          : { identifier: { '@type': 'PropertyValue', propertyID: 'IATA', value: site.iataNumber } }),
+        hasCredential: {
+          '@type': 'EducationalOccupationalCredential',
+          credentialCategory: 'IATA Accreditation',
+          recognizedBy: { '@type': 'Organization', name: 'International Air Transport Association (IATA)' },
+        },
+        image: `${site.url}/og-image.jpg`,
+      };
+    }
+    return base;
+  });
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': `${site.url}/#organization`,
+    name: l(site.name),
+    legalName: l(site.legalName),
+    alternateName: site.name[lang === 'en' ? 'ar' : 'en'],
+    slogan: l(site.tagline),
+    url: site.url + seo[lang].path,
+    logo: `${site.url}/assets/logos/gracelink-group.svg`,
+    image: ogImage,
+    telephone: telephones[0],
+    contactPoint: site.phones.map((p) => ({
+      '@type': 'ContactPoint',
+      telephone: p.tel,
+      contactType: 'customer service',
+      areaServed: 'SA',
+      availableLanguage: ['Arabic', 'English', 'Urdu', 'Hindi'],
+    })),
+    address,
+    ...(sameAs.length ? { sameAs } : {}),
+    ...(isPlaceholder(site.vatNumber) ? {} : { vatID: site.vatNumber }),
+    subOrganization,
+  };
+}

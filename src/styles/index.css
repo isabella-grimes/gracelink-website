@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ───────────── Design tokens ───────────── */
+@layer base {
+  :root {
+    --font-display: 'Montserrat Variable', 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* light theme (default) — RGB triplets for Tailwind alpha support */
+    --bg: 247 248 252;
+    --surface: 255 255 255;
+    --ink: 14 22 56;
+    --muted: 72 83 117;
+    --line: 220 225 238;
+    --accent: 30 91 216;
+    --accent-ink: 138 101 8; /* gold that passes AA on light backgrounds */
+
+    --header-h: 72px;
+    color-scheme: light;
+  }
+
+  :root.dark {
+    --bg: 7 12 36;
+    --surface: 14 22 58;
+    --ink: 236 240 250;
+    --muted: 164 176 208;
+    --line: 38 50 98;
+    --accent: 110 155 255;
+    --accent-ink: 232 188 64;
+    color-scheme: dark;
+  }
+
+  /* Arabic: Tajawal for everything, Inter for any Latin glyphs */
+  :root[lang='ar'] {
+    --font-display: 'Tajawal', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Tajawal', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  }
+
+  html {
+    overflow-x: clip; /* safety net: nothing may cause sideways scrolling (esp. in RTL) */
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    scroll-padding-top: calc(var(--header-h) + 8px);
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink;
+    overflow-x: clip;
+  }
+  :root[lang='ar'] body {
+    line-height: 1.75;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    letter-spacing: -0.015em;
+  }
+  :root[lang='ar'] h1,
+  :root[lang='ar'] h2,
+  :root[lang='ar'] h3,
+  :root[lang='ar'] h4 {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+
+  ::selection {
+    background: rgba(212, 160, 23, 0.35);
+  }
+
+  :focus-visible {
+    outline: 3px solid #d4a017;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  img,
+  svg,
+  canvas {
+    display: block;
+  }
+}
+
+/* ───────────── Components ───────────── */
+@layer components {
+  .skip-link {
+    position: fixed;
+    inset-inline-start: 1rem;
+    top: -100px;
+    z-index: 100;
+    background: #1b2a6b;
+    color: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: top 0.2s;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-accent-ink;
+  }
+  :root[lang='ar'] .eyebrow {
+    @apply text-sm tracking-normal;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply inline-block h-px w-8 bg-current opacity-70;
+  }
+
+  .section {
+    @apply relative py-24 md:py-32;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-bold leading-tight text-ink sm:text-4xl lg:text-5xl;
+  }
+
+  .btn {
+    @apply relative inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-[background-color,color,box-shadow,transform] duration-300 sm:text-base;
+  }
+  .btn-gold {
+    @apply btn bg-brand-gold text-brand-space shadow-glow hover:bg-[#e6b42a];
+  }
+  .btn-ghost {
+    @apply btn border border-white/30 bg-white/5 text-white backdrop-blur hover:border-white/60 hover:bg-white/10;
+  }
+  .btn-primary {
+    @apply btn bg-brand-navy text-white hover:bg-brand-royal dark:bg-brand-royal dark:hover:bg-[#2d6bf0];
+  }
+  .btn-outline {
+    @apply btn border border-line bg-surface text-ink hover:border-accent hover:text-accent;
+  }
+
+  .glass {
+    @apply border border-white/10 bg-[rgba(8,14,42,0.8)] backdrop-blur-xl backdrop-saturate-150;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-ink;
+  }
+
+  /* Logos sit directly on the background — glow only, never a box */
+  .logo-glow {
+    filter: drop-shadow(0 6px 18px rgba(11, 20, 56, 0.18));
+  }
+  .dark .logo-glow,
+  .on-dark .logo-glow {
+    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.12)) drop-shadow(0 8px 24px rgba(0, 0, 0, 0.35));
+  }
+
+  .space-bg {
+    background:
+      radial-gradient(1200px 700px at 75% 40%, rgba(30, 91, 216, 0.28), transparent 60%),
+      radial-gradient(900px 600px at 10% 90%, rgba(212, 160, 23, 0.10), transparent 60%),
+      linear-gradient(180deg, #060b22 0%, #0b1438 100%);
+  }
+
+  .kiswah-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C9A24B' stroke-width='1'%3E%3Cpath d='M40 4 76 40 40 76 4 40z'/%3E%3Cpath d='M40 18 62 40 40 62 18 40z'/%3E%3Ccircle cx='40' cy='40' r='5'/%3E%3Cpath d='M0 0l12 12M80 0 68 12M0 80l12-12M80 80 68 68'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 80px 80px;
+  }
+
+  .field {
+    @apply block w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .flip-rtl:where([dir='rtl'] *) {
+    transform: scaleX(-1);
+  }
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    @apply sr-only;
+  }
+}
+
+/* Custom cursor: hide the native one only while ours is active */
+html.has-custom-cursor,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor [role='button'] {
+  cursor: none;
+}
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select {
+  cursor: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes scrollhint {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}

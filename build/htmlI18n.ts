@@ -1,0 +1,145 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Plugin } from 'vite';
+import { companies } from '../src/data/companies';
+import { buildJsonLd, ogImage, seo, type Lang } from '../src/data/seo';
+import { site } from '../src/data/site';
+import ar from '../src/i18n/ar.json';
+import en from '../src/i18n/en.json';
+
+/**
+ * 1. Injects per-language SEO <head> tags (title, description, canonical,
+ *    hreflang, Open Graph, Twitter, JSON-LD) between <!--seo:start--> markers.
+ * 2. At build time writes dist/ar/index.html — a real, crawlable Arabic URL
+ *    with lang="ar" dir="rtl" and Arabic metadata.
+ * 3. Computes SHA-256 hashes of inline <script>s and writes them into
+ *    dist/_headers' Content-Security-Policy (placeholder __INLINE_SCRIPT_HASHES__).
+ */
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function headFor(lang: Lang): string {
+  const m = seo[lang];
+  const other: Lang = lang === 'en' ? 'ar' : 'en';
+  const url = site.url + m.path;
+  const jsonLd = JSON.stringify(buildJsonLd(lang)).replace(/</g, '\\u003c');
+  return [
+    `<title>${esc(m.title)}</title>`,
+    `<meta name="description" content="${esc(m.description)}" />`,
+    `<link rel="canonical" href="${url}" />`,
+    `<link rel="alternate" hreflang="en" href="${site.url}/" />`,
+    `<link rel="alternate" hreflang="ar" href="${site.url}/ar/" />`,
+    `<link rel="alternate" hreflang="x-default" href="${site.url}/" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="${esc(site.name[lang])}" />`,
+    `<meta property="og:title" content="${esc(m.title)}" />`,
+    `<meta property="og:description" content="${esc(m.description)}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    `<meta property="og:image" content="${ogImage}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${esc(site.tagline[lang])}" />`,
+    `<meta property="og:locale" content="${m.locale}" />`,
+    `<meta property="og:locale:alternate" content="${seo[other].locale}" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${esc(m.title)}" />`,
+    `<meta name="twitter:description" content="${esc(m.description)}" />`,
+    `<meta name="twitter:image" content="${ogImage}" />`,
+    `<script type="application/ld+json">${jsonLd}</script>`,
+  ].join('\n    ');
+}
+
+/** Plain-HTML fallback for crawlers / no-JS visitors. */
+function noscriptFor(lang: Lang): string {
+  const l = (v: { en: string; ar: string }) => esc(v[lang]);
+  const items = companies.map((c) => `<li><strong>${l(c.name)}</strong> — ${l(c.pitch)}</li>`).join('');
+  const phones = site.phones
+    .map((p) => `<a href="tel:${p.tel}">${p.display}</a> · <a href="https://wa.me/${p.whatsapp}">WhatsApp</a>`)
+    .join('<br />');
+  return `<noscript><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>${l(site.name)}</h1><p>${l(site.tagline)}</p><ul>${items}</ul><p>${phones}</p></div></noscript>`;
+}
+
+/**
+ * Static first paint (replaced when React mounts): space background, the globe
+ * poster (LCP) at exactly the position the app uses (see src/lib/globeLayout.ts)
+ * and, on the first visit of a session, a CSS-only version of the preloader.
+ */
+function shellFor(lang: Lang): string {
+  const t = lang === 'ar' ? ar : en;
+  const rtl = lang === 'ar';
+  return `<style>
+.gl-shell{position:absolute;top:0;left:0;right:0;z-index:1;height:100vh;height:100svh;transition:opacity .4s;overflow:hidden;color:#fff;background:radial-gradient(1200px 700px at 75% 40%,rgba(30,91,216,.28),transparent 60%),radial-gradient(900px 600px at 10% 90%,rgba(212,160,23,.1),transparent 60%),linear-gradient(180deg,#060b22,#0b1438)}
+.gl-shell>img{position:absolute;max-width:none;width:calc(min(102vw,52svh)/.8);height:auto;left:50%;top:34svh;transform:translate(-50%,-50%)}
+@media (min-width:640px){.gl-shell>img{top:36svh}}
+@media (min-width:900px) and (min-aspect-ratio:21/20){.gl-shell>img{width:105svh;left:${rtl ? 30 : 70}%;top:52svh}}
+.gl-shell .gl-t{position:absolute;inset-inline:0;bottom:96px;padding:0 20px;max-width:1320px;margin:0 auto}
+@media (min-width:768px){.gl-shell .gl-t{bottom:auto;top:50%;transform:translateY(-50%);padding:0 32px}}
+.gl-shell h1{font:800 clamp(2.6rem,7vw,5.5rem)/1.05 ${rtl ? 'Tajawal' : "'Montserrat Variable'"},system-ui,sans-serif;margin:16px 0 0;max-width:42rem}
+.gl-shell p{font:400 1.15rem/1.6 ${rtl ? 'Tajawal' : "'Inter Variable'"},system-ui,sans-serif;color:rgba(255,255,255,.8);max-width:36rem;margin:20px 0 0}
+.gl-pre-o{display:none}
+.gl-pre .gl-pre-o{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:rgba(6,11,34,.84)}
+.gl-pre-o svg{width:176px;height:176px}
+.gl-pre-o .r{stroke-dasharray:440;stroke-dashoffset:440;animation:glr 2.4s ease-out forwards}
+.gl-pre-o .g{stroke-dasharray:260;stroke-dashoffset:260;animation:glr 1.2s cubic-bezier(.65,0,.35,1) forwards}
+@keyframes glr{to{stroke-dashoffset:0}}
+</style>
+<div class="gl-shell" aria-hidden="true">
+<img src="/assets/globe-poster.webp" alt="" width="1024" height="1024" fetchpriority="high" decoding="async">
+<div class="gl-t"><h1>${esc(t.hero.title)}</h1><p>${esc(t.hero.subtitle)}</p></div>
+</div>
+<div class="gl-pre-o" aria-hidden="true"><svg viewBox="0 0 160 160" fill="none"><circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle class="r" cx="80" cy="80" r="70" stroke="#D4A017" stroke-width="3" stroke-linecap="round" transform="rotate(-90 80 80)"/><path class="g" d="M90 36a38 38 0 1 0 8 30H62" transform="translate(25.45 25.45) scale(.909)" stroke="#D4A017" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+}
+
+function localize(html: string, lang: Lang): string {
+  const m = seo[lang];
+  return html
+    .replace(/<html[^>]*>/, `<html lang="${m.lang}" dir="${m.dir}">`)
+    .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, `<!--seo:start-->\n    ${headFor(lang)}\n    <!--seo:end-->`)
+    .replace(/<!--noscript:start-->[\s\S]*?<!--noscript:end-->/, `<!--noscript:start-->${noscriptFor(lang)}<!--noscript:end-->`)
+    .replace(/<div id="gl-shell">[\s\S]*?<!--shell:end--><\/div>|<div id="gl-shell"><\/div>/, `<div id="gl-shell">${shellFor(lang)}<!--shell:end--></div>`);
+}
+
+function inlineScriptHashes(html: string): string[] {
+  const re = /<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/gi;
+  const hashes: string[] = [];
+  for (const match of html.matchAll(re)) {
+    const body = match[1];
+    if (!body.trim()) continue;
+    hashes.push(`'sha256-${crypto.createHash('sha256').update(body, 'utf8').digest('base64')}'`);
+  }
+  return hashes;
+}
+
+export function htmlI18n(): Plugin {
+  let outDir = 'dist';
+  return {
+    name: 'gracelink:html-i18n',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html, ctx) {
+        const lang: Lang = ctx.originalUrl?.startsWith('/ar') ? 'ar' : 'en';
+        return localize(html, lang);
+      },
+    },
+    closeBundle() {
+      const enFile = path.join(outDir, 'index.html');
+      if (!fs.existsSync(enFile)) return;
+      const en = fs.readFileSync(enFile, 'utf8');
+      const ar = localize(en, 'ar');
+      fs.mkdirSync(path.join(outDir, 'ar'), { recursive: true });
+      fs.writeFileSync(path.join(outDir, 'ar', 'index.html'), ar);
+
+      const headersFile = path.join(outDir, '_headers');
+      if (fs.existsSync(headersFile)) {
+        const hashes = [...new Set([...inlineScriptHashes(en), ...inlineScriptHashes(ar)])].join(' ');
+        const headers = fs.readFileSync(headersFile, 'utf8').replace(/__INLINE_SCRIPT_HASHES__/g, hashes);
+        fs.writeFileSync(headersFile, headers);
+      }
+    },
+  };
+}

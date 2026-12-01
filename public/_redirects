@@ -1,0 +1,3 @@
+# SPA fallback. (Cloudflare Pages also serves index.html for unknown paths
+# automatically when there is no 404.html; /ar/ is a real file generated at build.)
+/*  /index.html  200

@@ -1,0 +1,241 @@
+import { useTexture } from '@react-three/drei';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { Color, Group, MeshPhongMaterial, SRGBColorSpace, type PerspectiveCamera, type Texture } from 'three';
+import { saudiFocus } from '../data/locations';
+import { heroState, markGlobeReady } from '../lib/heroState';
+import { distanceForDiameter, globeLayout, GLOBE_FOV, POSTER_GLOBE_FRACTION } from '../lib/globeLayout';
+import { Atmosphere } from './Atmosphere';
+import { FlightArcs } from './FlightArcs';
+import { damp, lerp, nearestAngle, rotationForLatLon, smoothstep } from './geo';
+import { PinMarkers } from './Pins';
+
+export interface GlobeProps {
+  quality: 'high' | 'low';
+  reducedMotion: boolean;
+  rtl: boolean;
+  /** Poster mode: centred globe, no pins/arcs/interaction (used to render the static LCP image). */
+  poster?: boolean;
+}
+
+const START = rotationForLatLon(18, 42);
+const TARGET = rotationForLatLon(saudiFocus.lat, saudiFocus.lon);
+
+/** Interaction state shared between pointer handlers and the render loop. */
+const control = {
+  spin: START.spin,
+  tilt: START.tilt,
+  velSpin: 0,
+  velTilt: 0,
+  zoom: 1,
+  dragging: false,
+  lastInteraction: -10,
+};
+
+function useEarthMaterial(quality: 'high' | 'low') {
+  const size = quality === 'high' ? '2k' : '1k';
+  const [day, bump, specular, night] = useTexture([
+    `/assets/textures/earth-day-${size}.webp`,
+    `/assets/textures/earth-bump-${size}.webp`,
+    `/assets/textures/earth-specular-${size}.webp`,
+    `/assets/textures/earth-night-${size}.webp`,
+  ]) as Texture[];
+  const { gl } = useThree();
+
+  return useMemo(() => {
+    day.colorSpace = SRGBColorSpace;
+    night.colorSpace = SRGBColorSpace;
+    const aniso = Math.min(quality === 'high' ? 8 : 2, gl.capabilities.getMaxAnisotropy());
+    [day, bump, specular, night].forEach((t) => (t.anisotropy = aniso));
+
+    const mat = new MeshPhongMaterial({
+      map: day,
+      bumpMap: bump,
+      bumpScale: quality === 'high' ? 4 : 2.5,
+      specularMap: specular,
+      specular: new Color('#3a5a8c'),
+      shininess: 18,
+    });
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uNight = { value: night };
+      shader.uniforms.uRim = { value: new Color('#5b97ff') };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uNight;\nuniform vec3 uRim;')
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+          #if NUM_DIR_LIGHTS > 0
+            float sunNdotL = dot(normal, directionalLights[0].direction);
+            vec3 nightLights = texture2D(uNight, vMapUv).rgb;
+            totalEmissiveRadiance += nightLights * vec3(1.0, 0.82, 0.55) * smoothstep(0.05, -0.3, sunNdotL) * 1.6;
+          #endif`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `outgoingLight += uRim * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0) * 0.55;
+          #include <opaque_fragment>`,
+        );
+    };
+    return mat;
+  }, [day, bump, specular, night, gl, quality]);
+}
+
+export function Globe({ quality, reducedMotion, rtl, poster }: GlobeProps) {
+  const position = useRef<Group>(null);
+  const tiltGroup = useRef<Group>(null);
+  const spinGroup = useRef<Group>(null);
+  const material = useEarthMaterial(quality);
+  const { camera, size, gl, invalidate } = useThree();
+  const frames = useRef(0);
+
+  // ── Pointer / touch / wheel controls on the canvas element ──
+  useEffect(() => {
+    if (poster) return;
+    const el = gl.domElement;
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchStart = 0;
+    let zoomStart = 1;
+    let lastT = 0;
+
+    const onDown = (e: PointerEvent) => {
+      if (heroState.progress > 0.5) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
+        zoomStart = control.zoom;
+      }
+      control.dragging = true;
+      control.velSpin = control.velTilt = 0;
+      lastT = performance.now();
+      el.setPointerCapture?.(e.pointerId);
+    };
+    const onMove = (e: PointerEvent) => {
+      const prev = pointers.get(e.pointerId);
+      if (!prev) return;
+      const now = performance.now();
+      const dtMs = Math.max(1, now - lastT);
+      lastT = now;
+      if (pointers.size === 2) {
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const [a, b] = [...pointers.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchStart > 0) control.zoom = Math.min(1.7, Math.max(0.7, zoomStart * (dist / pinchStart)));
+        return;
+      }
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const k = 2.6 / Math.max(320, el.clientHeight) / control.zoom;
+      control.spin += dx * k * Math.PI;
+      control.tilt = Math.min(1.1, Math.max(-0.5, control.tilt + dy * k * Math.PI * 0.6));
+      control.velSpin = ((dx * k * Math.PI) / dtMs) * 1000;
+      control.velTilt = ((dy * k * Math.PI * 0.6) / dtMs) * 1000;
+      control.lastInteraction = performance.now() / 1000;
+    };
+    const onUp = (e: PointerEvent) => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinchStart = 0;
+      if (pointers.size === 0) {
+        control.dragging = false;
+        control.lastInteraction = performance.now() / 1000;
+      }
+    };
+    // Trackpad pinch (ctrlKey) or Ctrl/⌘ + wheel zooms the globe; plain wheel scrolls the page.
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || heroState.progress > 0.3) return;
+      e.preventDefault();
+      control.zoom = Math.min(1.7, Math.max(0.7, control.zoom * Math.exp(-e.deltaY * 0.004)));
+      control.lastInteraction = performance.now() / 1000;
+    };
+
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+      el.removeEventListener('wheel', onWheel);
+    };
+  }, [gl, poster]);
+
+  useEffect(() => {
+    if (poster) {
+      control.spin = START.spin;
+      control.tilt = START.tilt;
+    }
+  }, [poster]);
+
+  useFrame((_state, dt) => {
+    dt = Math.min(dt, 0.05);
+    const base = globeLayout(size.width, size.height, rtl);
+    const layout = poster ? { ...base, distance: distanceForDiameter(POSTER_GLOBE_FRACTION) } : base;
+    const persp = camera as PerspectiveCamera;
+    if (persp.fov !== GLOBE_FOV || Math.abs(persp.position.z - layout.distance) > 1e-4) {
+      persp.fov = GLOBE_FOV;
+      persp.position.set(0, 0, layout.distance);
+      persp.updateProjectionMatrix();
+    }
+
+    const p = poster ? 0 : heroState.progress;
+    const fly = smoothstep(0.02, 0.5, p); // camera flies to Saudi Arabia
+    const shrink = smoothstep(0.45, 0.95, p); // globe shrinks into the corner
+
+    // Auto-rotation & inertia
+    const idle = performance.now() / 1000 - control.lastInteraction > 2.5;
+    if (!control.dragging && !poster) {
+      control.spin += control.velSpin * dt;
+      control.tilt = Math.min(1.1, Math.max(-0.5, control.tilt + control.velTilt * dt));
+      control.velSpin *= Math.exp(-dt * 2.8);
+      control.velTilt *= Math.exp(-dt * 2.8);
+      if (!reducedMotion && idle && p < 0.02) control.spin += dt * 0.06;
+      // ease tilt back toward a pleasant default when idle
+      if (idle) control.tilt = lerp(control.tilt, START.tilt, damp(0.6, dt));
+    }
+
+    // Blend user orientation → Saudi focus as the user scrolls
+    const targetSpin = nearestAngle(control.spin, TARGET.spin);
+    if (spinGroup.current) spinGroup.current.rotation.y = lerp(control.spin, targetSpin, fly);
+    if (tiltGroup.current) tiltGroup.current.rotation.x = lerp(control.tilt, TARGET.tilt, fly);
+
+    // Screen placement: start → centre (zoomed toward KSA) → small in the corner
+    const centreX = poster ? 0.5 : lerp(lerp(layout.cx, 0.5, fly * (layout.isMobile ? 0 : 0.6)), rtl ? 0.1 : 0.9, shrink);
+    const centreY = poster ? 0.5 : lerp(lerp(layout.cy, layout.isMobile ? 0.4 : 0.5, fly), layout.isMobile ? 0.13 : 0.2, shrink);
+    const zoomFly = 1 + fly * (layout.isMobile ? 0.35 : 0.28);
+    const scale = (poster ? 1 : control.zoom) * zoomFly * lerp(1, layout.isMobile ? 0.3 : 0.24, shrink);
+
+    const halfH = layout.distance * Math.tan(((GLOBE_FOV / 2) * Math.PI) / 180);
+    const halfW = halfH * (size.width / size.height);
+    if (position.current) {
+      position.current.position.set((centreX * 2 - 1) * halfW, (1 - centreY * 2) * halfH, 0);
+      const s = lerp(position.current.scale.x, scale, poster ? 1 : damp(10, dt));
+      position.current.scale.setScalar(s);
+    }
+
+    // Report readiness after the first couple of rendered frames
+    if (frames.current < 3) {
+      frames.current++;
+      if (frames.current === 3) markGlobeReady();
+    }
+    if (poster) invalidate();
+  });
+
+  return (
+    <group ref={position}>
+      <group ref={tiltGroup}>
+        <group ref={spinGroup}>
+          <mesh material={material}>
+            <sphereGeometry args={[1, quality === 'high' ? 128 : 64, quality === 'high' ? 96 : 48]} />
+          </mesh>
+          {!poster && <PinMarkers animate={!reducedMotion} />}
+          {!poster && !reducedMotion && <FlightArcs />}
+        </group>
+      </group>
+      <Atmosphere />
+    </group>
+  );
+}
