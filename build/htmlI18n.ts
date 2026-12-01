@@ -76,6 +76,12 @@ function noscriptFor(lang: Lang): string {
  * poster (LCP) at exactly the position the app uses (see src/lib/globeLayout.ts)
  * and, on the first visit of a session, a CSS-only version of the preloader.
  */
+/** Logo loading animation — same markup as src/components/Preloader.tsx (styles in src/styles/index.css). */
+function loaderMarkup(): string {
+  const L = '/assets/logos/loader/';
+  return `<div class="gl-loader"><div class="gl-loader__emblem"><span class="gl-loader__halo"></span><img class="gl-l-ring" src="${L}ring.webp" alt=""><img class="gl-l-g" src="${L}g.webp" alt=""><img class="gl-l-city" src="${L}city.webp" alt=""><img class="gl-l-globe" src="${L}globe.webp" alt=""><span class="gl-loader__shine"></span></div><img class="gl-l-word" src="${L}word.webp" alt="" width="520" height="165"><div class="gl-loader__bar gl-loader__bar--auto"><span></span></div></div>`;
+}
+
 function shellFor(lang: Lang): string {
   const t = lang === 'ar' ? ar : en;
   const rtl = lang === 'ar';
@@ -90,16 +96,12 @@ function shellFor(lang: Lang): string {
 .gl-shell p{font:400 1.15rem/1.6 ${rtl ? 'Tajawal' : "'Inter Variable'"},system-ui,sans-serif;color:rgba(255,255,255,.8);max-width:36rem;margin:20px 0 0}
 .gl-pre-o{display:none}
 .gl-pre .gl-pre-o{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:rgba(6,11,34,.84)}
-.gl-pre-o svg{width:176px;height:176px}
-.gl-pre-o .r{stroke-dasharray:440;stroke-dashoffset:440;animation:glr 2.4s ease-out forwards}
-.gl-pre-o .g{stroke-dasharray:260;stroke-dashoffset:260;animation:glr 1.2s cubic-bezier(.65,0,.35,1) forwards}
-@keyframes glr{to{stroke-dashoffset:0}}
 </style>
 <div class="gl-shell" aria-hidden="true">
 <img src="/assets/globe-poster.webp" alt="" width="1024" height="1024" fetchpriority="high" decoding="async">
 <div class="gl-t"><h1>${esc(t.hero.title)}</h1><p>${esc(t.hero.subtitle)}</p></div>
 </div>
-<div class="gl-pre-o" aria-hidden="true"><svg viewBox="0 0 160 160" fill="none"><circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle class="r" cx="80" cy="80" r="70" stroke="#D4A017" stroke-width="3" stroke-linecap="round" transform="rotate(-90 80 80)"/><path class="g" d="M90 36a38 38 0 1 0 8 30H62" transform="translate(25.45 25.45) scale(.909)" stroke="#D4A017" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+<div class="gl-pre-o" aria-hidden="true">${loaderMarkup()}</div>`;
 }
 
 function localize(html: string, lang: Lang): string {

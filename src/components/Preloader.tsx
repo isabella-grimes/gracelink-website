@@ -6,31 +6,44 @@ import { prefersReducedMotion } from '../lib/media';
 import { readSession, writeSession } from '../lib/storage';
 
 const MAX_MS = 2500;
-const MIN_MS = 1100;
+/** Long enough for the logo animation to finish */
+const MIN_MS = 2000;
 
-/** Stylised GraceLink "G" — city skyline, road, globe and circuit lines — drawn as strokes. */
-export function GMark({ draw = true, className = '' }: { draw?: boolean; className?: string }) {
-  // (cast: framer-motion's SVG typings reject `pathLength` targets even though they work)
-  const d = (delay: number, duration = 1.1) =>
-    (draw
-      ? { initial: { pathLength: 0, opacity: 0 }, animate: { pathLength: 1, opacity: 1 }, transition: { duration, delay, ease: [0.65, 0, 0.35, 1] } }
-      : {}) as Record<string, never>;
+const L = '/assets/logos/loader/';
+
+/**
+ * The real GraceLink Group logo, assembled layer by layer (ring → G → skyline &
+ * road → globe → wordmark). Same markup as the HTML first paint (build/htmlI18n.ts);
+ * styles live in src/styles/index.css.
+ */
+export function LogoLoader({ progress, offsetMs = 0 }: { progress: number; offsetMs?: number }) {
   return (
-    <svg viewBox="0 0 120 120" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      {/* G */}
-      <motion.path {...d(0, 1.2)} d="M90 36a38 38 0 1 0 8 30H62" stroke="#D4A017" strokeWidth="7" />
-      {/* globe meridians inside the G */}
-      <motion.path {...d(0.35)} d="M60 22c-12 12-12 64 0 76M60 22c12 12 12 64 0 76M24 60h28" stroke="#1E5BD8" strokeWidth="2" opacity=".9" />
-      {/* skyline */}
-      <motion.path {...d(0.6, 0.9)} d="M36 80V66h7v14M45 80V56h8v24M55 80V62h6v18" stroke="#ffffff" strokeWidth="2.2" />
-      {/* road */}
-      <motion.path {...d(0.8, 0.9)} d="M30 88c14-6 34-6 52 2" stroke="#ffffff" strokeWidth="2" strokeDasharray="4 5" />
-      {/* circuit lines */}
-      <motion.path {...d(0.95, 0.7)} d="M98 66h10M98 66l6 8M62 66l-4-6" stroke="#1FA33A" strokeWidth="2" />
-      <motion.circle {...d(1.2, 0.4)} cx="109" cy="66" r="2.4" fill="#1FA33A" stroke="none" />
-      <motion.circle {...d(1.25, 0.4)} cx="105" cy="75" r="2.4" fill="#1FA33A" stroke="none" />
-    </svg>
+    <div className="gl-loader" aria-hidden="true" style={{ ['--gl-t' as string]: `${-offsetMs}ms` }}>
+      <div className="gl-loader__emblem">
+        <span className="gl-loader__halo" />
+        <img className="gl-l-ring" src={`${L}ring.webp`} alt="" />
+        <img className="gl-l-g" src={`${L}g.webp`} alt="" />
+        <img className="gl-l-city" src={`${L}city.webp`} alt="" />
+        <img className="gl-l-globe" src={`${L}globe.webp`} alt="" />
+        <span className="gl-loader__shine" />
+      </div>
+      <img className="gl-l-word" src={`${L}word.webp`} alt="" width={520} height={165} />
+      <div className="gl-loader__bar">
+        <span style={{ transform: `scaleX(${progress})` }} />
+      </div>
+    </div>
   );
+}
+
+/** How far the HTML version of the animation already got (so the app continues it seamlessly). */
+function shellElapsedMs(): number {
+  try {
+    const ring = document.querySelector('.gl-pre-o .gl-l-ring');
+    const t = ring?.getAnimations?.()[0]?.currentTime;
+    return typeof t === 'number' ? t : 0;
+  } catch {
+    return 0;
+  }
 }
 
 /**
@@ -41,6 +54,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   const { t } = useLang();
   const [visible, setVisible] = useState(() => readSession('gl-preloaded') !== '1' && !prefersReducedMotion());
   const [progress, setProgress] = useState(0);
+  const [offsetMs] = useState(shellElapsedMs);
   const parts = useRef({ fonts: 0, load: 0, globe: 0 });
   const doneRef = useRef(false);
 
@@ -96,7 +110,6 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const circumference = 2 * Math.PI * 70;
 
   return (
     <AnimatePresence onExitComplete={onDone}>
@@ -111,28 +124,8 @@ export function Preloader({ onDone }: { onDone: () => void }) {
           transition={{ duration: 0.6, ease: [0.65, 0, 0.35, 1] }}
         >
           <span className="sr-only">{t('preloader.loading')}</span>
-          <div className="relative h-44 w-44">
-            <svg viewBox="0 0 160 160" className="absolute inset-0 -rotate-90" aria-hidden="true">
-              <circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,.08)" strokeWidth="3" fill="none" />
-              <circle
-                cx="80"
-                cy="80"
-                r="70"
-                stroke="#D4A017"
-                strokeWidth="3"
-                fill="none"
-                strokeLinecap="round"
-                strokeDasharray={circumference}
-                strokeDashoffset={circumference * (1 - progress)}
-                style={{ transition: 'stroke-dashoffset .25s ease-out', filter: 'drop-shadow(0 0 6px rgba(212,160,23,.7))' }}
-              />
-            </svg>
-            <GMark className="absolute inset-7" />
-          </div>
+          <LogoLoader progress={progress} offsetMs={offsetMs} />
           <div className="absolute bottom-10 flex flex-col items-center gap-4">
-            <p className="font-display text-sm font-semibold uppercase tracking-[0.35em] text-white/70 [:root[lang=ar]_&]:tracking-normal" aria-hidden="true">
-              GraceLink Group
-            </p>
             <button type="button" onClick={finish} className="rounded-full border border-white/20 px-5 py-2 text-sm text-white/80 transition-colors hover:border-brand-gold hover:text-brand-gold">
               {t('preloader.skip')}
             </button>

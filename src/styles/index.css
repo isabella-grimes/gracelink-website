@@ -232,3 +232,100 @@ html.has-custom-cursor select {
   0% { transform: translateY(-100%); }
   100% { transform: translateY(200%); }
 }
+
+/* ───────────── Loading animation: the real GraceLink Group logo, layer by layer ─────────────
+   Layers (public/assets/logos/loader/, built by scripts/build-loader-layers.py):
+   ring → G → skyline & road → globe → wordmark, then a glint and a soft halo.
+   --gl-t shifts the timeline so the app version continues where the HTML version is. */
+@property --gl-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.gl-loader {
+  --gl-t: 0ms;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.gl-loader__emblem {
+  position: relative;
+  width: 184px;
+  aspect-ratio: 392 / 368;
+}
+.gl-loader__emblem > img,
+.gl-loader__shine {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gl-loader__halo {
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 160, 23, 0.3), transparent 62%);
+  opacity: 0;
+  animation: gl-halo 2.6s ease-in-out calc(var(--gl-t) + 1.5s) infinite;
+}
+.gl-l-ring {
+  -webkit-mask-image: conic-gradient(from 255deg, #000 var(--gl-sweep), transparent calc(var(--gl-sweep) + 1deg));
+  mask-image: conic-gradient(from 255deg, #000 var(--gl-sweep), transparent calc(var(--gl-sweep) + 1deg));
+  animation: gl-sweep 1.1s cubic-bezier(0.65, 0, 0.35, 1) var(--gl-t) both;
+}
+.gl-l-g {
+  -webkit-mask-image: conic-gradient(from 200deg, #000 var(--gl-sweep), transparent calc(var(--gl-sweep) + 1deg));
+  mask-image: conic-gradient(from 200deg, #000 var(--gl-sweep), transparent calc(var(--gl-sweep) + 1deg));
+  animation:
+    gl-sweep 0.9s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--gl-t) + 0.2s) both,
+    gl-pop 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--gl-t) + 0.2s) both;
+}
+.gl-l-city {
+  animation: gl-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--gl-t) + 0.65s) both;
+}
+.gl-l-globe {
+  transform-origin: 74.5% 37.2%;
+  animation: gl-globe 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--gl-t) + 1s) both;
+}
+.gl-loader__shine {
+  -webkit-mask: url('/assets/logos/loader/city.webp') center / 100% 100% no-repeat;
+  mask: url('/assets/logos/loader/city.webp') center / 100% 100% no-repeat;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 246, 214, 0.75) 50%, transparent 62%) no-repeat;
+  background-size: 260% 100%;
+  background-position: 130% 0;
+  animation: gl-shine 1.1s ease-in-out calc(var(--gl-t) + 1.55s) both;
+}
+.gl-l-word {
+  width: 236px;
+  height: auto;
+  margin-top: 20px;
+  animation: gl-wipe 0.7s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--gl-t) + 1.25s) both;
+}
+.gl-loader__bar {
+  width: 150px;
+  height: 2px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.gl-loader__bar > span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #d4a017, #f5d36b);
+  box-shadow: 0 0 8px rgba(212, 160, 23, 0.7);
+  transition: transform 0.25s ease-out;
+}
+.gl-loader__bar--auto > span {
+  animation: gl-bar 2.4s cubic-bezier(0.2, 0.7, 0.3, 1) var(--gl-t) forwards;
+}
+@keyframes gl-sweep { from { --gl-sweep: 0deg; } to { --gl-sweep: 361deg; } }
+@keyframes gl-pop { from { transform: scale(0.9); opacity: 0.2; } to { transform: none; opacity: 1; } }
+@keyframes gl-rise { from { clip-path: inset(100% 0 0 0); transform: translateY(6%); } to { clip-path: inset(0 0 0 0); transform: none; } }
+@keyframes gl-globe { from { opacity: 0; transform: rotate(-140deg) scale(0.4); } to { opacity: 1; transform: none; } }
+@keyframes gl-shine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
+@keyframes gl-wipe { from { clip-path: inset(0 100% 0 0); opacity: 0.3; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@keyframes gl-halo { 0%, 100% { opacity: 0.35; transform: scale(0.95); } 50% { opacity: 0.85; transform: scale(1.05); } }
+@keyframes gl-bar { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }

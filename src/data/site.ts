@@ -79,7 +79,7 @@ export const site = {
   social: [
     { platform: 'instagram', url: 'https://www.instagram.com/gracelinktravel/' },
     { platform: 'x', url: '{{SOCIAL_LINKS}}' },
-    { platform: 'facebook', url: '{{SOCIAL_LINKS}}' },
+    { platform: 'facebook', url: 'https://www.facebook.com/Gracelinktravels/' },
     { platform: 'tiktok', url: '{{SOCIAL_LINKS}}' },
     { platform: 'snapchat', url: '{{SOCIAL_LINKS}}' },
     { platform: 'linkedin', url: '{{SOCIAL_LINKS}}' },

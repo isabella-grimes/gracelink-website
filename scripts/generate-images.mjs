@@ -25,7 +25,7 @@ try {
   await page.waitForFunction(() => !!document.querySelector('canvas'), null, { timeout: 30000 });
   await page.waitForTimeout(2500);
   const png = await page.screenshot({ omitBackground: true, type: 'png' });
-  await sharp(png).webp({ quality: 78, alphaQuality: 80, effort: 6 }).toFile(out('assets/globe-poster.webp'));
+  await sharp(png).webp({ quality: 66, alphaQuality: 60, effort: 6 }).toFile(out('assets/globe-poster.webp'));
   console.log('✓ public/assets/globe-poster.webp');
 
   // 2. Open Graph image (1200×630)
