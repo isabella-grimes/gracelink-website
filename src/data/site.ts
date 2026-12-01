@@ -45,10 +45,18 @@ export const site = {
   primaryWhatsapp: '966536652276',
 
   address: {
-    street: { en: '{{OFFICE_ADDRESS}}', ar: '{{OFFICE_ADDRESS}}' } as L,
-    city: { en: 'Jeddah, Saudi Arabia', ar: 'جدة، المملكة العربية السعودية' } as L,
-    /** Text used for the Google Maps embed. Falls back to the city while the address is a placeholder. */
-    mapQuery: '{{OFFICE_ADDRESS}}, Jeddah, Saudi Arabia',
+    street: {
+      en: 'Behind Erfan & Bagedo Hospital, 3171 Al Maahad Al Senai, Al Faisaliyyah',
+      ar: 'خلف مستشفى عرفان وباقدو، 3171 شارع المعهد الصناعي، حي الفيصلية',
+    } as L,
+    city: { en: 'Jeddah 23442, Saudi Arabia', ar: 'جدة 23442، المملكة العربية السعودية' } as L,
+    /** Parts used in structured data (JSON-LD) */
+    streetAddress: { en: '3171 Al Maahad Al Senai, Al Faisaliyyah', ar: '3171 شارع المعهد الصناعي، حي الفيصلية' } as L,
+    postalCode: '23442',
+    /** Text used for the Google Maps embed (the business listing name + address pins the right place). */
+    mapQuery: 'Grace Link Company Ltd, 3171 Al Maahad Al Senai, Al Faisaliyyah, Jeddah 23442, Saudi Arabia',
+    /** "Get directions" link — the Google Business listing */
+    mapLink: 'https://share.google/upwdITcHIt7XHIQPt',
   },
 
   hours: { en: '{{HOURS}}', ar: '{{HOURS}}' } as L,
@@ -60,8 +68,8 @@ export const site = {
   } as L,
 
   iataNumber: '{{IATA_NUMBER}}',
-  crNumber: '{{CR_NUMBER}}',
-  vatNumber: '{{VAT_NUMBER}}',
+  crNumber: '7051405004',
+  vatNumber: '314175520900003',
 
   /** Social links. Icons only render once a real URL replaces the placeholder. */
   social: [

@@ -41,8 +41,9 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
   const telephones = site.phones.map((p) => p.tel);
   const address = {
     '@type': 'PostalAddress',
-    ...(isPlaceholder(site.address.street.en) ? {} : { streetAddress: l(site.address.street) }),
+    ...(isPlaceholder(site.address.street.en) ? {} : { streetAddress: l(site.address.streetAddress) }),
     addressLocality: lang === 'ar' ? 'جدة' : 'Jeddah',
+    postalCode: site.address.postalCode,
     addressCountry: 'SA',
   };
   const sameAs = site.social.filter((s) => !isPlaceholder(s.url)).map((s) => s.url);
@@ -101,6 +102,8 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     address,
     ...(sameAs.length ? { sameAs } : {}),
     ...(isPlaceholder(site.vatNumber) ? {} : { vatID: site.vatNumber }),
+    ...(isPlaceholder(site.crNumber) ? {} : { identifier: { '@type': 'PropertyValue', propertyID: 'Commercial Registration (CR)', value: site.crNumber } }),
+    ...(isPlaceholder(site.address.mapLink) ? {} : { hasMap: site.address.mapLink }),
     subOrganization,
   };
 }

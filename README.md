@@ -129,7 +129,7 @@ All text lives in **`src/data/`** and **`src/i18n/`**, so you never need to touc
 
 | File | What's in it |
 |---|---|
-| `src/data/site.ts` | Phones, WhatsApp number, address, hours, IATA/CR/VAT numbers, client count, languages, social links |
+| `src/data/site.ts` | Phones, WhatsApp number, address & Google Maps link, hours, IATA/CR/VAT numbers, client count, languages, social links |
 | `src/data/companies.ts` | The 5 companies: names (EN/AR), pitch, services, Digital's stats & columns, gov/bank services, Tabby & Tamara badge, website links, prefilled WhatsApp messages, brand colours |
 | `src/data/partners.ts` | Government / bank / payment logos in the marquee |
 | `src/data/locations.ts` | Globe pins (cities, services per pin) and flight arcs |
@@ -145,10 +145,7 @@ Unfilled placeholders show on the page with a dashed outline so they're easy to 
 |---|---|---|
 | `{{IATA_NUMBER}}` | `src/data/site.ts` → `iataNumber` | Shown in the IATA section; also added to JSON-LD once filled |
 | `{{CLIENTS}}` | `site.ts` → `clients` | Digits only, e.g. `25000`. The counter animates once it's a number |
-| `{{OFFICE_ADDRESS}}` | `site.ts` → `address.street` (EN + AR) **and** `address.mapQuery` | `mapQuery` drives the Google Map embed |
 | `{{HOURS}}` | `site.ts` → `hours` (EN + AR) | e.g. `Sat–Thu · 9:00 AM – 10:00 PM` |
-| `{{CR_NUMBER}}` | `site.ts` → `crNumber` | Footer |
-| `{{VAT_NUMBER}}` | `site.ts` → `vatNumber` | Footer; added to JSON-LD once filled |
 | `{{SOCIAL_LINKS}}` | `site.ts` → `social[]` | One URL per platform. Icons appear only for filled links; delete platforms you don't use |
 | `{{LANGUAGES}}` | `site.ts` → `languages` | Pre-filled with Arabic · English · Urdu · Hindi; adjust if needed |
 | `{{COMPANY_URL}}` | `src/data/companies.ts` → `url` (Travel, Digital, Delivery, Repairing) | The "Visit website" button appears once filled. Labayak already links to https://labayak.com |

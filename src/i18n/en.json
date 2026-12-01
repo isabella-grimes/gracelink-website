@@ -94,10 +94,22 @@
     "eyebrow": "Why GraceLink",
     "title": "Trust, earned every day",
     "items": {
-      "experience": { "title": "15 Years of Experience", "text": "A decade and a half of serving families, pilgrims and businesses from the heart of Jeddah." },
-      "iata": { "title": "IATA Accredited", "text": "Internationally accredited ticketing, so your bookings are issued correctly and protected." },
-      "oneGroup": { "title": "One Group, Every Service", "text": "Travel, Umrah, digital, delivery and repairs — one trusted number for all of it." },
-      "languages": { "title": "Multilingual Support", "text": "Talk to us in your language:" }
+      "experience": {
+        "title": "15 Years of Experience",
+        "text": "A decade and a half of serving families, pilgrims and businesses from the heart of Jeddah."
+      },
+      "iata": {
+        "title": "IATA Accredited",
+        "text": "Internationally accredited ticketing, so your bookings are issued correctly and protected."
+      },
+      "oneGroup": {
+        "title": "One Group, Every Service",
+        "text": "Travel, Umrah, digital, delivery and repairs — one trusted number for all of it."
+      },
+      "languages": {
+        "title": "Multilingual Support",
+        "text": "Talk to us in your language:"
+      }
     }
   },
   "contact": {
@@ -126,7 +138,8 @@
       "invalidPhone": "Please enter a valid phone number.",
       "captcha": "Please complete the security check.",
       "privacy": "We only use your details to reply to your enquiry."
-    }
+    },
+    "directions": "Get directions"
   },
   "footer": {
     "quickLinks": "Quick links",

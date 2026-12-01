@@ -74,6 +74,17 @@ export function Contact() {
                   <br />
                   {l(site.address.city)}
                 </p>
+                {!isPlaceholder(site.address.mapLink) && (
+                  <a
+                    href={site.address.mapLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+                    aria-label={`${t('contact.directions')} — Google Maps ${t('common.opensNewTab')}`}
+                  >
+                    <Icon name="external" size={15} /> {t('contact.directions')}
+                  </a>
+                )}
               </div>
               <div>
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink">
