@@ -3,22 +3,23 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import {
   AdditiveBlending,
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   Color,
-  DoubleSide,
+  EdgesGeometry,
   ExtrudeGeometry,
   Group,
+  LineBasicMaterial,
   type Material,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
-  Points,
   PointsMaterial,
   Shape,
   SpriteMaterial,
   SRGBColorSpace,
+  type Texture,
   Vector3,
 } from 'three';
 import type { Line2 } from 'three-stdlib';
@@ -30,9 +31,21 @@ import { showcaseState } from '../lib/showcaseState';
 import { FloatingLogo } from './FloatingLogo';
 import { damp, smoothstep } from './geo';
 
+/**
+ * Pinned company showcase. Each company gets its logo floating in front and a
+ * large animated, semi-transparent 3D layer *behind* it:
+ *   Travel → dotted world map + plane orbit · Labayak → gold wireframe cubes + particles
+ *   Digital → rising chevrons · Logistics → route ring with plane / ship / truck
+ *   Repair & Maintenance → house outline drawing itself + tools
+ */
+
 type Weight = () => number;
 
-const weightFor = (i: number): Weight => () => 1 - smoothstep(0.18, 0.5, Math.abs(showcaseState.progress - i));
+/** 1 at the company's scroll position, 0 halfway to the next — no two scenes overlap. */
+const weightFor = (i: number): Weight => () => 1 - smoothstep(0.26, 0.48, Math.abs(showcaseState.progress - i));
+
+/** Everything behind the logo is centred here (logo sits at z ≈ 0.3). */
+const BEHIND: [number, number, number] = [0, 0.15, -1.3];
 
 /** Fade a set of materials with the company weight, remembering each one's base opacity. */
 function applyWeight(materials: Material[], w: number) {
@@ -57,256 +70,31 @@ function radialTexture(inner: string, outer = 'rgba(0,0,0,0)') {
   return t;
 }
 
-/* ───────────────────────── Accents ───────────────────────── */
-
-function BrandGlow({ color, weight }: { color: string; weight: Weight }) {
-  const material = useMemo(
-    () => new SpriteMaterial({ map: radialTexture('rgba(255,255,255,1)'), color: new Color(color), transparent: true, opacity: 0.55, blending: AdditiveBlending, depthWrite: false }),
-    [color],
-  );
-  const ref = useRef<Group>(null);
-  useFrame(() => {
-    const w = weight();
-    applyWeight([material], w);
-    if (ref.current) ref.current.visible = w > 0.01;
-  });
-  return (
-    <group ref={ref}>
-      <sprite material={material} position={[0, 0.1, -1.6]} scale={[5.2, 5.2, 1]} />
-    </group>
-  );
+/** Stroke an SVG path (24×24 icon grid) into a sprite texture. */
+function iconTexture(d: string, color = '#ffffff', fill = false) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  g.translate(16, 16);
+  g.scale(4, 4);
+  g.strokeStyle = color;
+  g.fillStyle = color;
+  g.lineWidth = 1.9;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const p = new Path2D(d);
+  if (fill) g.fill(p);
+  else g.stroke(p);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
 }
 
-function GlobeAccent({ weight, animate, color }: { weight: Weight; animate: boolean; color: string }) {
-  const day = useTexture('/assets/textures/earth-day-1k.webp');
-  day.colorSpace = SRGBColorSpace;
-  const group = useRef<Group>(null);
-  const earth = useRef<Mesh>(null);
-  const plane = useRef<Mesh>(null);
-  const mats = useMemo(
-    () => ({
-      earth: new MeshStandardMaterial({ map: day, roughness: 0.85, metalness: 0, transparent: true }),
-      ring: new MeshBasicMaterial({ color, transparent: true, opacity: 0.8 }),
-      plane: new MeshBasicMaterial({ color: '#F5C542', side: DoubleSide, transparent: true }),
-    }),
-    [day, color],
-  );
-  const planeGeo = useMemo(() => {
-    const s = new Shape();
-    s.moveTo(0, 1).lineTo(0.12, 0.3).lineTo(1, -0.1).lineTo(1, -0.28).lineTo(0.1, -0.05).lineTo(0.08, -0.6).lineTo(0.35, -0.85).lineTo(0.35, -0.98).lineTo(0, -0.88);
-    s.lineTo(-0.35, -0.98).lineTo(-0.35, -0.85).lineTo(-0.08, -0.6).lineTo(-0.1, -0.05).lineTo(-1, -0.28).lineTo(-1, -0.1).lineTo(-0.12, 0.3).lineTo(0, 1);
-    const g = new ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: false });
-    g.center();
-    return g;
-  }, []);
-  const tmp = useMemo(() => new Vector3(), []);
-
-  useFrame(({ clock }, dt) => {
-    const w = weight();
-    if (group.current) group.current.visible = w > 0.01;
-    if (w <= 0.01) return;
-    applyWeight(Object.values(mats), w);
-    const t = animate ? clock.elapsedTime : 1;
-    if (earth.current && animate) earth.current.rotation.y += dt * 0.25;
-    if (plane.current) {
-      const a = t * 0.9;
-      plane.current.position.set(Math.cos(a) * 0.98, Math.sin(a) * 0.98, 0);
-      tmp.set(Math.cos(a + 0.1) * 0.98, Math.sin(a + 0.1) * 0.98, 0);
-      plane.current.lookAt(plane.current.parent!.localToWorld(tmp.clone()));
-      plane.current.rotateZ(Math.PI / 2);
-    }
-  });
-
-  return (
-    <group ref={group} position={[1.1, -0.95, -0.9]} scale={0.85}>
-      <mesh ref={earth} material={mats.earth}>
-        <sphereGeometry args={[0.6, 48, 32]} />
-      </mesh>
-      <group rotation={[1.15, 0.25, 0.3]}>
-        <mesh material={mats.ring}>
-          <torusGeometry args={[0.98, 0.006, 8, 120]} />
-        </mesh>
-        <mesh ref={plane} material={mats.plane} geometry={planeGeo} scale={0.09} />
-      </group>
-    </group>
-  );
-}
-
-function KaabaAccent({ weight, animate, count }: { weight: Weight; animate: boolean; count: number }) {
-  const group = useRef<Group>(null);
-  const cube = useRef<Group>(null);
-  const points = useRef<Points>(null);
-  const { geometry, speeds } = useMemo(() => {
-    const pos = new Float32Array(count * 3);
-    const spd = new Float32Array(count);
-    for (let i = 0; i < count; i++) {
-      pos.set([(Math.random() - 0.5) * 5.4, (Math.random() - 0.5) * 3.6, -1.6 + Math.random() * 2], i * 3);
-      spd[i] = 0.08 + Math.random() * 0.22;
-    }
-    const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(pos, 3));
-    return { geometry: g, speeds: spd };
-  }, [count]);
-  const mats = useMemo(
-    () => ({
-      particles: new PointsMaterial({ map: radialTexture('rgba(255,225,150,1)'), color: '#E9C46A', size: 0.13, transparent: true, opacity: 0.9, blending: AdditiveBlending, depthWrite: false }),
-      stone: new MeshStandardMaterial({ color: '#0d0d12', roughness: 0.55, metalness: 0.2, transparent: true }),
-      band: new MeshStandardMaterial({ color: '#C9A24B', roughness: 0.3, metalness: 0.85, emissive: new Color('#6b4f12'), transparent: true }),
-    }),
-    [],
-  );
-
-  useFrame((_, dt) => {
-    const w = weight();
-    if (group.current) group.current.visible = w > 0.01;
-    if (w <= 0.01) return;
-    applyWeight(Object.values(mats), w);
-    if (!animate) return;
-    if (cube.current) cube.current.rotation.y += dt * 0.18;
-    const attr = points.current?.geometry.getAttribute('position') as BufferAttribute | undefined;
-    if (attr) {
-      const arr = attr.array as Float32Array;
-      for (let i = 0; i < count; i++) {
-        arr[i * 3 + 1] += speeds[i] * dt;
-        arr[i * 3] += Math.sin((arr[i * 3 + 1] + i) * 1.7) * dt * 0.03;
-        if (arr[i * 3 + 1] > 1.9) arr[i * 3 + 1] = -1.9;
-      }
-      attr.needsUpdate = true;
-    }
-  });
-
-  return (
-    <group ref={group}>
-      <points ref={points} geometry={geometry} material={mats.particles} frustumCulled={false} />
-      <group ref={cube} position={[-1.15, -0.95, -1.1]} rotation={[0.18, 0.6, 0]} scale={0.85}>
-        <mesh material={mats.stone}>
-          <boxGeometry args={[0.8, 0.9, 0.8]} />
-        </mesh>
-        <mesh material={mats.band} position={[0, 0.2, 0]}>
-          <boxGeometry args={[0.82, 0.09, 0.82]} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
-
-function ChevronAccent({ weight, animate, color }: { weight: Weight; animate: boolean; color: string }) {
-  const group = useRef<Group>(null);
-  const meshes = useRef<(Mesh | null)[]>([]);
-  const geometry = useMemo(() => {
-    const s = new Shape();
-    s.moveTo(-0.55, -0.12).lineTo(0, 0.42).lineTo(0.55, -0.12).lineTo(0.55, -0.4).lineTo(0, 0.14).lineTo(-0.55, -0.4).lineTo(-0.55, -0.12);
-    const g = new ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 });
-    g.center();
-    return g;
-  }, []);
-  const mats = useMemo(
-    () => [0, 1, 2].map(() => new MeshStandardMaterial({ color, emissive: new Color(color).multiplyScalar(0.35), roughness: 0.35, metalness: 0.3, transparent: true })),
-    [color],
-  );
-
-  useFrame(({ clock }) => {
-    const w = weight();
-    if (group.current) group.current.visible = w > 0.01;
-    if (w <= 0.01) return;
-    const t = clock.elapsedTime;
-    meshes.current.forEach((m, k) => {
-      if (!m) return;
-      const f = animate ? (t * 0.22 + k / 3) % 1 : 0.2 + k * 0.28;
-      m.position.y = f * 2.8 - 1.5;
-      m.rotation.y = animate ? Math.sin(t * 0.8 + k) * 0.35 : 0.2;
-      const fade = Math.sin(Math.PI * f);
-      mats[k].opacity = w * Math.min(1, fade * 1.6);
-    });
-  });
-
-  return (
-    <group ref={group} position={[1.42, -0.55, -1.1]} scale={0.5}>
-      {mats.map((mat, k) => (
-        <mesh key={k} ref={(el) => void (meshes.current[k] = el)} geometry={geometry} material={mat} />
-      ))}
-    </group>
-  );
-}
-
-function TruckAccent({ weight, animate, color }: { weight: Weight; animate: boolean; color: string }) {
-  const group = useRef<Group>(null);
-  const truck = useRef<Group>(null);
-  const parcel = useRef<Group>(null);
-  const dashes = useRef<Group>(null);
-  const mats = useMemo(
-    () => ({
-      road: new MeshStandardMaterial({ color: '#1a2453', roughness: 0.9, transparent: true }),
-      dash: new MeshBasicMaterial({ color: '#F5C542', transparent: true }),
-      body: new MeshStandardMaterial({ color: '#f4f6fb', roughness: 0.4, transparent: true }),
-      cab: new MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.2, transparent: true }),
-      wheel: new MeshStandardMaterial({ color: '#0b0f1e', roughness: 0.8, transparent: true }),
-      parcel: new MeshStandardMaterial({ color: '#C8955A', roughness: 0.8, transparent: true }),
-      tape: new MeshStandardMaterial({ color: '#E9D3A9', roughness: 0.6, transparent: true }),
-    }),
-    [color],
-  );
-
-  useFrame(({ clock }) => {
-    const w = weight();
-    if (group.current) group.current.visible = w > 0.01;
-    if (w <= 0.01) return;
-    applyWeight(Object.values(mats), w);
-    const cycle = animate ? (clock.elapsedTime % 6) / 6 : 0.55;
-    const drive = smoothstep(0, 0.62, cycle);
-    if (truck.current) {
-      truck.current.position.x = -3 + drive * 4.6;
-      truck.current.position.y = -1.08 + (animate ? Math.abs(Math.sin(clock.elapsedTime * 14)) * 0.008 : 0);
-      truck.current.visible = cycle < 0.66;
-    }
-    if (parcel.current) {
-      const pop = smoothstep(0.6, 0.72, cycle) * (1 - smoothstep(0.92, 1, cycle));
-      const back = pop < 1 ? 1 + Math.sin(pop * Math.PI) * 0.25 : 1;
-      parcel.current.scale.setScalar(Math.max(0.001, pop * back));
-      parcel.current.rotation.y = 0.6 + cycle * 1.5;
-    }
-    if (dashes.current && animate) dashes.current.position.x = -((clock.elapsedTime * 0.8) % 0.5);
-  });
-
-  return (
-    <group ref={group} position={[0, -0.25, -0.4]}>
-      <mesh material={mats.road} position={[0, -1.25, -0.2]} rotation={[-1.1, 0, 0]}>
-        <planeGeometry args={[6.5, 0.7]} />
-      </mesh>
-      <group ref={dashes}>
-        {Array.from({ length: 14 }, (_, i) => (
-          <mesh key={i} material={mats.dash} position={[-3.25 + i * 0.5, -1.24, -0.12]} rotation={[-1.1, 0, 0]}>
-            <planeGeometry args={[0.22, 0.03]} />
-          </mesh>
-        ))}
-      </group>
-      <group ref={truck} scale={0.85}>
-        <mesh material={mats.body} position={[-0.12, 0.2, 0]}>
-          <boxGeometry args={[0.62, 0.36, 0.32]} />
-        </mesh>
-        <mesh material={mats.cab} position={[0.32, 0.14, 0]}>
-          <boxGeometry args={[0.24, 0.26, 0.3]} />
-        </mesh>
-        <mesh material={mats.cab} position={[-0.12, 0.2, 0.161]}>
-          <planeGeometry args={[0.5, 0.06]} />
-        </mesh>
-        {[-0.28, 0.06, 0.32].map((x) => (
-          <mesh key={x} material={mats.wheel} position={[x, 0, 0.12]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.07, 0.07, 0.08, 16]} />
-          </mesh>
-        ))}
-      </group>
-      <group ref={parcel} position={[1.85, -0.85, 0]}>
-        <mesh material={mats.parcel}>
-          <boxGeometry args={[0.42, 0.34, 0.42]} />
-        </mesh>
-        <mesh material={mats.tape} position={[0, 0.171, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[0.08, 0.42]} />
-        </mesh>
-      </group>
-    </group>
-  );
-}
+const ICON = {
+  plane: 'M10.5 13.5 3 11l1.5-1.5 7.5 1L16.5 6a2.1 2.1 0 0 1 3 3L15 13.5l1 7.5-1.5 1.5-2.5-7.5L9 18v2.5L7.5 22l-1-3.5L3 17.5 4.5 16H7z',
+  ship: 'M2.5 15h19l-2.6 5H5.1zM5.5 15v-5h13v5M8.5 10V6.5h7V10M12 6.5V3',
+  truck: 'M2 6h11v10H2zM13 9h4.5l3.5 3.5V16h-8M8 17.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0M19 17.5a2 2 0 1 1-4 0a2 2 0 1 1 4 0',
+};
 
 const TOOL_PATHS = [
   'M14.7 6.3a4 4 0 0 0 5 5l-9.4 9.4a2.1 2.1 0 0 1-3-3zM14.7 6.3a4 4 0 0 1 5.2-3.1L17 6.1l.9 2.1 2.1.9 2.9-2.9a4 4 0 0 1-3.1 5.2', // wrench
@@ -317,31 +105,291 @@ const TOOL_PATHS = [
   'M3 4.5h15v6H3zM18 7.5h2.5v5H11v3M9.5 15.5h3v6h-3z', // roller
 ];
 
-function iconTexture(d: string, color: string) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const g = c.getContext('2d')!;
-  g.translate(16, 16);
-  g.scale(4, 4);
-  g.strokeStyle = color;
-  g.lineWidth = 1.8;
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-  g.shadowColor = color;
-  g.shadowBlur = 6;
-  g.stroke(new Path2D(d));
-  const t = new CanvasTexture(c);
-  t.colorSpace = SRGBColorSpace;
-  return t;
+/* ───────────────────────── Shared layers ───────────────────────── */
+
+function BrandGlow({ color, weight }: { color: string; weight: Weight }) {
+  const material = useMemo(
+    () => new SpriteMaterial({ map: radialTexture('rgba(255,255,255,1)'), color: new Color(color), transparent: true, opacity: 0.5, blending: AdditiveBlending, depthWrite: false }),
+    [color],
+  );
+  const ref = useRef<Group>(null);
+  useFrame(() => {
+    const w = weight();
+    applyWeight([material], w);
+    if (ref.current) ref.current.visible = w > 0.01;
+  });
+  return (
+    <group ref={ref}>
+      <sprite material={material} position={[0, 0.1, -2.4]} scale={[6, 6, 1]} renderOrder={-2} />
+    </group>
+  );
 }
 
-function RoofAccent({ weight, animate, color }: { weight: Weight; animate: boolean; color: string }) {
+/* ───────────────────────── Travel: dotted world + plane orbit ───────────────────────── */
+
+function TravelAccent({ weight, animate, color, lowPower }: { weight: Weight; animate: boolean; color: string; lowPower: boolean }) {
+  const water = useTexture('/assets/textures/earth-specular-1k.webp') as Texture;
+  const group = useRef<Group>(null);
+  const globe = useRef<Group>(null);
+  const plane = useRef<Group>(null);
+  const orbitLine = useRef<Line2>(null);
+
+  // Fibonacci sphere, keep only points that fall on land (water map is white over oceans)
+  const geometry = useMemo(() => {
+    const img = water.image as CanvasImageSource & { width: number; height: number };
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 256;
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, 512, 256);
+    const data = g.getImageData(0, 0, 512, 256).data;
+    const N = lowPower ? 4000 : 7000;
+    const R = 1.45;
+    const pts: number[] = [];
+    const golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const th = golden * i;
+      const x = Math.cos(th) * r;
+      const z = Math.sin(th) * r;
+      const lat = Math.asin(y);
+      const lon = Math.atan2(z, -x); // matches latLonToVector3 / SphereGeometry UVs
+      const u = ((lon / (2 * Math.PI)) + 1) % 1;
+      const v = 0.5 - lat / Math.PI;
+      const px = Math.min(511, Math.floor(u * 512));
+      const py = Math.min(255, Math.floor(v * 256));
+      if (data[(py * 512 + px) * 4] < 110) pts.push(x * R, y * R, z * R);
+    }
+    const geo = new BufferGeometry();
+    geo.setAttribute('position', new BufferAttribute(new Float32Array(pts), 3));
+    return geo;
+  }, [water, lowPower]);
+
+  const mats = useMemo(
+    () => ({
+      dots: new PointsMaterial({ map: radialTexture('rgba(255,255,255,1)'), color: new Color(color).lerp(new Color('#ffffff'), 0.35), size: 0.1, transparent: true, opacity: 0.5, depthWrite: false, alphaTest: 0.05 }),
+      rim: new MeshBasicMaterial({ color, transparent: true, opacity: 0.05, depthWrite: false }),
+      plane: new SpriteMaterial({ map: iconTexture(ICON.plane, '#ffffff', true), color: new Color('#F5B70A'), transparent: true, depthWrite: false }),
+    }),
+    [color],
+  );
+
+  const orbit = useMemo(() => {
+    const pts: Vector3[] = [];
+    for (let i = 0; i <= 128; i++) {
+      const a = (i / 128) * Math.PI * 2;
+      pts.push(new Vector3(Math.cos(a) * 2.05, Math.sin(a) * 0.62, Math.sin(a) * 0.9));
+    }
+    return pts;
+  }, []);
+
+  useFrame(({ clock }, dt) => {
+    const w = weight();
+    if (group.current) group.current.visible = w > 0.01;
+    if (w <= 0.01) return;
+    applyWeight(Object.values(mats), w);
+    if (orbitLine.current) orbitLine.current.material.opacity = 0.55 * w;
+    if (animate && globe.current) globe.current.rotation.y += dt * 0.12;
+    const a = animate ? clock.elapsedTime * 0.55 : 0.6;
+    if (plane.current) {
+      plane.current.position.set(Math.cos(a) * 2.05, Math.sin(a) * 0.62, Math.sin(a) * 0.9);
+      // heading along the ellipse, projected on screen
+      const dx = -Math.sin(a) * 2.05;
+      const dy = Math.cos(a) * 0.62;
+      mats.plane.rotation = Math.atan2(dy, dx) - Math.PI / 4;
+    }
+  });
+
+  return (
+    <group ref={group} position={BEHIND}>
+      <group ref={globe} rotation={[0.35, 0, 0]}>
+        <points geometry={geometry} material={mats.dots} frustumCulled={false} />
+      </group>
+      <mesh material={mats.rim}>
+        <sphereGeometry args={[1.47, 48, 32]} />
+      </mesh>
+      <group rotation={[0, 0, -0.18]}>
+        <Line ref={orbitLine as never} points={orbit} color="#F5B70A" lineWidth={1.4} dashed dashSize={0.08} gapSize={0.06} transparent opacity={0.55} depthWrite={false} />
+        <group ref={plane}>
+          <sprite material={mats.plane} scale={[0.34, 0.34, 1]} />
+        </group>
+      </group>
+    </group>
+  );
+}
+
+/* ───────────────────────── Labayak: gold wireframe cubes + particles ───────────────────────── */
+
+function LabayakAccent({ weight, animate, count }: { weight: Weight; animate: boolean; count: number }) {
+  const group = useRef<Group>(null);
+  const outer = useRef<Group>(null);
+  const inner = useRef<Group>(null);
+  const points = useRef<{ geometry: BufferGeometry } | null>(null);
+  const { geometry, speeds } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const spd = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      pos.set([(Math.random() - 0.5) * 5, (Math.random() - 0.5) * 4.4, (Math.random() - 0.5) * 2.4], i * 3);
+      spd[i] = 0.08 + Math.random() * 0.22;
+    }
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    return { geometry: g, speeds: spd };
+  }, [count]);
+  const edges = useMemo(() => ({ big: new EdgesGeometry(new BoxGeometry(2.3, 2.3, 2.3)), small: new EdgesGeometry(new BoxGeometry(1.5, 1.5, 1.5)) }), []);
+  const mats = useMemo(
+    () => ({
+      particles: new PointsMaterial({ map: radialTexture('rgba(255,225,150,1)'), color: '#E9C46A', size: 0.09, transparent: true, opacity: 0.9, blending: AdditiveBlending, depthWrite: false }),
+      outer: new LineBasicMaterial({ color: '#D9B25A', transparent: true, opacity: 0.6, depthWrite: false }),
+      inner: new LineBasicMaterial({ color: '#E9C46A', transparent: true, opacity: 0.35, depthWrite: false }),
+    }),
+    [],
+  );
+
+  useFrame((_, dt) => {
+    const w = weight();
+    if (group.current) group.current.visible = w > 0.01;
+    if (w <= 0.01) return;
+    applyWeight(Object.values(mats), w);
+    if (!animate) return;
+    if (outer.current) outer.current.rotation.y += dt * 0.16;
+    if (inner.current) inner.current.rotation.y -= dt * 0.24;
+    const attr = points.current?.geometry.getAttribute('position') as BufferAttribute | undefined;
+    if (attr) {
+      const arr = attr.array as Float32Array;
+      for (let i = 0; i < count; i++) {
+        arr[i * 3 + 1] += speeds[i] * dt;
+        arr[i * 3] += Math.sin((arr[i * 3 + 1] + i) * 1.7) * dt * 0.03;
+        if (arr[i * 3 + 1] > 2.2) arr[i * 3 + 1] = -2.2;
+      }
+      attr.needsUpdate = true;
+    }
+  });
+
+  return (
+    <group ref={group}>
+      <points ref={points as never} geometry={geometry} material={mats.particles} frustumCulled={false} position={[0, 0, -0.6]} />
+      <group position={BEHIND} rotation={[0.42, 0, 0]}>
+        <group ref={outer}>
+          <lineSegments geometry={edges.big} material={mats.outer} />
+        </group>
+        <group ref={inner} rotation={[0, Math.PI / 4, 0]}>
+          <lineSegments geometry={edges.small} material={mats.inner} />
+        </group>
+      </group>
+    </group>
+  );
+}
+
+/* ───────────────────────── Digital: rising chevrons ───────────────────────── */
+
+function DigitalAccent({ weight, animate, color }: { weight: Weight; animate: boolean; color: string }) {
+  const group = useRef<Group>(null);
+  const meshes = useRef<(Mesh | null)[]>([]);
+  const geometry = useMemo(() => {
+    const s = new Shape();
+    s.moveTo(-0.55, -0.12).lineTo(0, 0.42).lineTo(0.55, -0.12).lineTo(0.55, -0.4).lineTo(0, 0.14).lineTo(-0.55, -0.4).lineTo(-0.55, -0.12);
+    const g = new ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2 });
+    g.center();
+    return g;
+  }, []);
+  const mats = useMemo(() => [0, 1, 2, 3].map(() => new MeshBasicMaterial({ color, transparent: true, opacity: 0.3, depthWrite: false })), [color]);
+
+  useFrame(({ clock }) => {
+    const w = weight();
+    if (group.current) group.current.visible = w > 0.01;
+    if (w <= 0.01) return;
+    const t = clock.elapsedTime;
+    meshes.current.forEach((m, k) => {
+      if (!m) return;
+      const f = animate ? (t * 0.16 + k / 4) % 1 : 0.15 + k * 0.22;
+      m.position.y = f * 4 - 2;
+      m.rotation.y = animate ? Math.sin(t * 0.6 + k) * 0.25 : 0;
+      mats[k].opacity = 0.22 * w * Math.min(1, Math.sin(Math.PI * f) * 1.8);
+    });
+  });
+
+  return (
+    <group ref={group} position={BEHIND} scale={1.6}>
+      {mats.map((mat, k) => (
+        <mesh key={k} ref={(el) => void (meshes.current[k] = el)} geometry={geometry} material={mat} />
+      ))}
+    </group>
+  );
+}
+
+/* ───────────────────────── Logistics: route ring with plane, ship, truck ───────────────────────── */
+
+function LogisticsAccent({ weight, animate, color }: { weight: Weight; animate: boolean; color: string }) {
+  const group = useRef<Group>(null);
+  const ring = useRef<Line2>(null);
+  const inner = useRef<Line2>(null);
+  const vehicles = useRef<(Group | null)[]>([]);
+  const RX = 1.95;
+  const RY = 1.45;
+  const route = useMemo(() => Array.from({ length: 129 }, (_, i) => {
+    const a = (i / 128) * Math.PI * 2;
+    return new Vector3(Math.cos(a) * RX, Math.sin(a) * RY, 0);
+  }), []);
+  const innerRoute = useMemo(() => Array.from({ length: 97 }, (_, i) => {
+    const a = (i / 96) * Math.PI * 2;
+    return new Vector3(Math.cos(a) * 1.35, Math.sin(a) * 1.0, 0);
+  }), []);
+  const mats = useMemo(
+    () => [ICON.plane, ICON.ship, ICON.truck].map((d, i) => new SpriteMaterial({ map: iconTexture(d, '#ffffff', i === 0), color: new Color(color), transparent: true, depthWrite: false })),
+    [color],
+  );
+  const hubs = useMemo(() => new MeshBasicMaterial({ color, transparent: true, opacity: 0.6, depthWrite: false }), [color]);
+
+  useFrame(({ clock }) => {
+    const w = weight();
+    if (group.current) group.current.visible = w > 0.01;
+    if (w <= 0.01) return;
+    applyWeight([...mats, hubs], w);
+    if (ring.current) {
+      ring.current.material.opacity = 0.5 * w;
+      if (animate) ring.current.material.dashOffset -= 0.004;
+    }
+    if (inner.current) inner.current.material.opacity = 0.22 * w;
+    const t = animate ? clock.elapsedTime * 0.18 : 0.1;
+    vehicles.current.forEach((v, k) => {
+      if (!v) return;
+      const a = t + (k * Math.PI * 2) / 3;
+      v.position.set(Math.cos(a) * RX, Math.sin(a) * RY, 0.01);
+    });
+  });
+
+  return (
+    <group ref={group} position={BEHIND}>
+      <Line ref={ring as never} points={route} color={color} lineWidth={2} dashed dashSize={0.14} gapSize={0.09} transparent opacity={0.5} depthWrite={false} />
+      <Line ref={inner as never} points={innerRoute} color={color} lineWidth={1} transparent opacity={0.22} depthWrite={false} />
+      {[0, 1, 2, 3, 4, 5].map((k) => {
+        const a = (k / 6) * Math.PI * 2 + 0.5;
+        return (
+          <mesh key={k} material={hubs} position={[Math.cos(a) * RX, Math.sin(a) * RY, 0]}>
+            <circleGeometry args={[0.045, 16]} />
+          </mesh>
+        );
+      })}
+      {mats.map((m, k) => (
+        <group key={k} ref={(el) => void (vehicles.current[k] = el)}>
+          <sprite material={m} scale={[0.42, 0.42, 1]} />
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/* ───────────────────────── Repair & Maintenance: house outline + tools ───────────────────────── */
+
+function RepairAccent({ weight, animate, color }: { weight: Weight; animate: boolean; color: string }) {
   const group = useRef<Group>(null);
   const line = useRef<Line2>(null);
   const sprites = useRef<(Group | null)[]>([]);
   const points = useMemo(() => {
     const corners: [number, number][] = [
-      [-0.9, -0.7], [-0.9, 0.25], [0, 1.0], [0.42, 0.65], [0.42, 0.92], [0.62, 0.92], [0.62, 0.48], [0.9, 0.25], [0.9, -0.7], [-0.9, -0.7],
+      [-1.2, -1.15], [-1.2, 0.25], [0, 1.35], [0.55, 0.85], [0.55, 1.2], [0.85, 1.2], [0.85, 0.57], [1.2, 0.25], [1.2, -1.15], [-1.2, -1.15],
     ];
     const out: Vector3[] = [];
     for (let i = 0; i < corners.length - 1; i++) {
@@ -350,14 +398,14 @@ function RoofAccent({ weight, animate, color }: { weight: Weight; animate: boole
       const steps = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) * 30));
       for (let s = 0; s < steps; s++) out.push(new Vector3(x0 + ((x1 - x0) * s) / steps, y0 + ((y1 - y0) * s) / steps, 0));
     }
-    out.push(new Vector3(-0.9, -0.7, 0));
+    out.push(new Vector3(-1.2, -1.15, 0));
     return out;
   }, []);
-  const toolMats = useMemo(() => TOOL_PATHS.map((d) => new SpriteMaterial({ map: iconTexture(d, '#ffffff'), color: new Color(color).lerp(new Color('#ffffff'), 0.35), transparent: true, depthWrite: false })), [color]);
+  const toolMats = useMemo(() => TOOL_PATHS.map((d) => new SpriteMaterial({ map: iconTexture(d), color: new Color(color), transparent: true, depthWrite: false })), [color]);
   const ringPositions = useMemo(
     () => TOOL_PATHS.map((_, k) => {
-      const a = Math.PI * (0.95 - (k / (TOOL_PATHS.length - 1)) * 0.9);
-      return new Vector3(Math.cos(a) * 1.45, Math.sin(a) * 1.2 - 0.05, 0.2);
+      const a = (k / TOOL_PATHS.length) * Math.PI * 2 + Math.PI / 2;
+      return new Vector3(Math.cos(a) * 1.95, Math.sin(a) * 1.55, 0.3);
     }),
     [],
   );
@@ -366,31 +414,31 @@ function RoofAccent({ weight, animate, color }: { weight: Weight; animate: boole
     const w = weight();
     if (group.current) group.current.visible = w > 0.01;
     if (w <= 0.01) return;
-    const cycle = animate ? (clock.elapsedTime % 7) / 7 : 0.6;
-    const draw = smoothstep(0, 0.3, cycle);
+    const cycle = animate ? (clock.elapsedTime % 8) / 8 : 0.6;
+    const draw = smoothstep(0, 0.35, cycle);
     const fadeOut = 1 - smoothstep(0.9, 1, cycle);
     const lineObj = line.current;
     if (lineObj) {
       const segs = points.length - 1;
       (lineObj.geometry as unknown as { instanceCount: number }).instanceCount = Math.max(1, Math.floor(segs * draw));
-      lineObj.material.opacity = w * fadeOut;
+      lineObj.material.opacity = 0.5 * w * fadeOut;
     }
     toolMats.forEach((m, k) => {
-      const start = 0.32 + k * 0.06;
+      const start = 0.3 + k * 0.06;
       const pop = smoothstep(start, start + 0.06, cycle);
       const s = sprites.current[k];
       if (s) {
         const overshoot = 1 + Math.sin(Math.min(1, pop) * Math.PI) * 0.3;
-        s.scale.setScalar(Math.max(0.001, pop * overshoot * 0.75));
-        s.position.y = ringPositions[k].y + (animate ? Math.sin(clock.elapsedTime * 1.5 + k) * 0.03 : 0);
+        s.scale.setScalar(Math.max(0.001, pop * overshoot * 0.42));
+        s.position.y = ringPositions[k].y + (animate ? Math.sin(clock.elapsedTime * 1.5 + k) * 0.04 : 0);
       }
-      m.opacity = w * fadeOut;
+      m.opacity = 0.85 * w * fadeOut;
     });
   });
 
   return (
-    <group ref={group} position={[1.38, -1.12, -1.2]} scale={0.34}>
-      <Line ref={line as never} points={points} color={color} lineWidth={3} transparent toneMapped={false} />
+    <group ref={group} position={BEHIND}>
+      <Line ref={line as never} points={points} color={color} lineWidth={3} transparent opacity={0.5} toneMapped={false} depthWrite={false} />
       {toolMats.map((m, k) => (
         <group key={k} ref={(el) => void (sprites.current[k] = el)} position={ringPositions[k]}>
           <sprite material={m} />
@@ -402,43 +450,26 @@ function RoofAccent({ weight, animate, color }: { weight: Weight; animate: boole
 
 /* ───────────────────────── Stage ───────────────────────── */
 
-function BrandLights() {
-  const lights = useRef<({ intensity: number } | null)[]>([]);
-  useFrame(() => {
-    companies.forEach((_, i) => {
-      const l = lights.current[i];
-      if (l) l.intensity = 28 * weightFor(i)();
-    });
-  });
-  return (
-    <>
-      {companies.map((c, i) => (
-        <pointLight key={c.id} ref={(el) => void (lights.current[i] = el)} color={c.color} position={[-2.2, 1.8, 2.2]} intensity={0} />
-      ))}
-    </>
-  );
-}
-
 function CompanyScene({ company, index, lang, animate, lowPower }: { company: Company; index: number; lang: Lang; animate: boolean; lowPower: boolean }) {
   const weight = useMemo(() => weightFor(index), [index]);
   const group = useRef<Group>(null);
   useFrame(() => {
     if (!group.current) return;
     const offset = index - showcaseState.progress;
-    group.current.position.y = -offset * 0.9;
-    group.current.position.z = -Math.abs(offset) * 0.8;
+    group.current.position.y = -offset * 0.8;
+    group.current.position.z = -Math.abs(offset) * 1.2;
   });
   return (
     <group ref={group}>
       <BrandGlow color={company.color} weight={weight} />
-      <group position={[0, 0.2, 0]}>
+      {company.scene === 'globe' && <TravelAccent weight={weight} animate={animate} color={company.color} lowPower={lowPower} />}
+      {company.scene === 'kaaba' && <LabayakAccent weight={weight} animate={animate} count={lowPower ? 120 : 240} />}
+      {company.scene === 'chevrons' && <DigitalAccent weight={weight} animate={animate} color={company.color} />}
+      {company.scene === 'truck' && <LogisticsAccent weight={weight} animate={animate} color={company.color} />}
+      {company.scene === 'roof' && <RepairAccent weight={weight} animate={animate} color={company.color} />}
+      <group position={[0, 0.15, 0.3]}>
         <FloatingLogo src={company.logo} name={company.name[lang]} color={company.color} weight={weight} animate={animate} onDark={company.id === 'labayak'} />
       </group>
-      {company.scene === 'globe' && <GlobeAccent weight={weight} animate={animate} color={company.color} />}
-      {company.scene === 'kaaba' && <KaabaAccent weight={weight} animate={animate} count={lowPower ? 120 : 260} />}
-      {company.scene === 'chevrons' && <ChevronAccent weight={weight} animate={animate} color={company.color} />}
-      {company.scene === 'truck' && <TruckAccent weight={weight} animate={animate} color={company.color} />}
-      {company.scene === 'roof' && <RoofAccent weight={weight} animate={animate} color={company.color} />}
     </group>
   );
 }
@@ -448,8 +479,8 @@ function TiltRig({ children, animate }: { children: ReactNode; animate: boolean 
   useFrame((_, dt) => {
     if (!ref.current || !animate) return;
     const k = damp(4, dt);
-    ref.current.rotation.y += (tilt.x * 0.32 - ref.current.rotation.y) * k;
-    ref.current.rotation.x += (tilt.y * 0.2 - ref.current.rotation.x) * k;
+    ref.current.rotation.y += (tilt.x * 0.28 - ref.current.rotation.y) * k;
+    ref.current.rotation.x += (tilt.y * 0.18 - ref.current.rotation.x) * k;
   });
   return <group ref={ref}>{children}</group>;
 }
@@ -487,9 +518,7 @@ export default function CompanyStage({ active, lang, reducedMotion, onReady }: C
       aria-hidden="true"
       style={{ pointerEvents: 'none' }}
     >
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[1, 2, 5]} intensity={2.2} />
-      <BrandLights />
+      <ambientLight intensity={1} />
       <Suspense fallback={null}>
         <TiltRig animate={animate}>
           {companies.map((c, i) => (

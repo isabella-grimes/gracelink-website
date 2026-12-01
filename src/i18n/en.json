@@ -21,9 +21,9 @@
     "skip": "Skip"
   },
   "hero": {
-    "eyebrow": "Jeddah · Saudi Arabia · Since 15 Years",
+    "eyebrow": "Jeddah · Saudi Arabia · Since 2010",
     "title": "GraceLink Group",
-    "subtitle": "15 Years of Trusted Service — Travel, Digital, Delivery, Repairs & Umrah",
+    "subtitle": "15 Years of Trusted Service — Travel, Umrah, Digital, Logistics, Repair & Maintenance",
     "ctaExplore": "Explore Our Companies",
     "ctaContact": "Contact Us",
     "hint": "Drag to explore · Pinch or Ctrl + scroll to zoom",
@@ -35,8 +35,8 @@
   "about": {
     "eyebrow": "About the Group",
     "title": "Fifteen years of being the name people trust",
-    "p1": "GraceLink Group began fifteen years ago as a single travel and government-services office in Jeddah — a place where families, workers and businesses could get tickets issued, visas processed and official paperwork done by people who knew them by name.",
-    "p2": "That reputation grew into a group. Today GraceLink is an IATA-accredited travel agency, an Umrah brand serving pilgrims from across the world, a digital agency growing Saudi brands, a delivery service and a maintenance company — five companies held together by one promise.",
+    "p1": "GraceLink Group began in 2010 as a single travel and government-services office in Jeddah — a place where families, workers and businesses could get tickets issued, visas processed and official paperwork done by people who knew them by name.",
+    "p2": "That reputation grew into a group. Today GraceLink is an IATA-accredited travel agency, an Umrah brand serving pilgrims from across the world, a digital agency growing Saudi brands, a logistics company and a repair & maintenance company — five companies held together by one promise.",
     "counters": {
       "years": "Years of service",
       "companies": "Companies",
@@ -45,7 +45,8 @@
     },
     "timelineTitle": "Our journey",
     "timelineHint": "Keep scrolling to travel through the years",
-    "year": "Year {{n}}"
+    "year": "Year {{n}}",
+    "today": "Today"
   },
   "companies": {
     "eyebrow": "Our Companies",
@@ -104,7 +105,7 @@
       },
       "oneGroup": {
         "title": "One Group, Every Service",
-        "text": "Travel, Umrah, digital, delivery and repairs — one trusted number for all of it."
+        "text": "Travel, Umrah, digital, logistics, repair and maintenance — one trusted number for all of it."
       },
       "languages": {
         "title": "Multilingual Support",

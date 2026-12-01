@@ -4,7 +4,6 @@ import { useLang } from '../i18n';
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap';
 import { useMediaQuery, useReducedMotion } from '../lib/media';
 import { Icon } from './Icon';
-import { Ph } from './Placeholder';
 import { Reveal } from './Reveal';
 
 function MilestoneCard({ m, index }: { m: Milestone; index: number }) {
@@ -19,13 +18,11 @@ function MilestoneCard({ m, index }: { m: Milestone; index: number }) {
           {m.stage ? t('about.year', { n: m.stage }) : `0${index + 1}`.slice(-2)}
         </span>
       </div>
-      <p className="mt-5 font-display text-2xl font-extrabold text-accent-ink">
-        <Ph value={m.year} />
-      </p>
-      <h3 className="mt-2 text-lg font-bold leading-snug text-ink">{l(m.title)}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-muted">
-        <Ph value={l(m.text)} />
-      </p>
+      {(m.year || m.yearLabel) && (
+        <p className="mt-5 font-display text-2xl font-extrabold text-accent-ink">{m.yearLabel ? l(m.yearLabel) : m.year}</p>
+      )}
+      <h3 className={`${m.year || m.yearLabel ? 'mt-2' : 'mt-5'} text-lg font-bold leading-snug text-ink`}>{l(m.title)}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{l(m.text)}</p>
     </article>
   );
 }

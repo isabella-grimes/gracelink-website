@@ -127,7 +127,7 @@ All text lives in **`src/data/`** and **`src/i18n/`**, so you never need to touc
 | `src/data/companies.ts` | The 5 companies: names (EN/AR), pitch, services, Digital's stats & columns, gov/bank services, Tabby & Tamara badge, website links, prefilled WhatsApp messages, brand colours |
 | `src/data/partners.ts` | Government / bank / payment logos in the marquee |
 | `src/data/locations.ts` | Globe pins (cities, services per pin) and flight arcs |
-| `src/data/timeline.ts` | Year 1 → Year 15 milestones |
+| `src/data/timeline.ts` | Year 1 → Year 15 milestones (founded 2010). Add a `year` to a milestone and it appears on its card |
 | `src/data/seo.ts` | Titles and descriptions per language, JSON-LD (Organization + subOrganizations + TravelAgency) |
 | `src/i18n/en.json`, `ar.json` | All interface wording (headings, buttons, form labels…) |
 
@@ -142,8 +142,6 @@ Unfilled placeholders show on the page with a dashed outline so they're easy to 
 | `{{SOCIAL_LINKS}}` | `site.ts` → `social[]` | One URL per platform. Icons appear only for filled links; delete platforms you don't use |
 | `{{LANGUAGES}}` | `site.ts` → `languages` | Pre-filled with Arabic · English · Urdu · Hindi; adjust if needed |
 | `{{COMPANY_URL}}` | `src/data/companies.ts` → `url` (Travel, Delivery, Repairing) | The "Visit website" button appears once filled. Labayak links to https://labayak.com and Digital to https://gracelinkdigital.com |
-| `{{MILESTONE_YEAR}}` | `src/data/timeline.ts` → `year` (7 milestones) | Calendar year, e.g. `2011` |
-| `{{MILESTONE_TEXT}}` | `src/data/timeline.ts` → `text` (EN + AR, 7 milestones) | One sentence per milestone |
 
 ---
 

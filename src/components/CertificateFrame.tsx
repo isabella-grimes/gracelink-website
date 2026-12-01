@@ -70,16 +70,16 @@ export function CertificateFrame() {
           }}
           aria-label={t('iata.view')}
           aria-haspopup="dialog"
-          style={tiltOn ? { rotateX: rx, rotateY: ry, transformStyle: 'preserve-3d' } : undefined}
+          style={tiltOn ? { rotateX: rx, rotateY: ry } : undefined}
           className="group relative block w-full rounded-[22px] bg-[linear-gradient(135deg,#8a6508,#f3d27a_25%,#b8860b_50%,#f7e09a_75%,#8a6508)] p-[10px] text-start shadow-[0_30px_80px_-20px_rgba(11,20,56,.55)]"
         >
-          <div className="rounded-[14px] bg-[#0b1438] p-2 sm:p-3" style={{ transform: 'translateZ(20px)' }}>
+          <div className="relative rounded-[14px] bg-[#0b1438] p-2 sm:p-3">
             <div className="overflow-hidden rounded-[10px] ring-1 ring-black/10">
               <CertificateImage />
             </div>
           </div>
           {tiltOn && <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22px] mix-blend-overlay" style={{ background: glare }} />}
-          <span className="absolute bottom-4 end-4 inline-flex items-center gap-2 rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white opacity-90 shadow-lg backdrop-blur transition-opacity group-hover:opacity-100" style={{ transform: 'translateZ(40px)' }}>
+          <span className="absolute bottom-4 end-4 inline-flex items-center gap-2 rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white opacity-90 shadow-lg backdrop-blur transition-opacity group-hover:opacity-100" style={undefined}>
             <Icon name="zoom-in" size={16} /> {t('iata.view')}
           </span>
         </motion.button>

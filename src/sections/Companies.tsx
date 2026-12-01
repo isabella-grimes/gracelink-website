@@ -9,6 +9,7 @@ import { TiltCard } from '../components/TiltCard';
 import { companies, type Company } from '../data/companies';
 import { useLang } from '../i18n';
 import { ScrollTrigger, useGSAP } from '../lib/gsap';
+import { opticalHeight } from '../lib/assets';
 import { hasWebGL, useMediaQuery, useReducedMotion } from '../lib/media';
 import { needsGyroPermission, requestGyroPermission, startTiltTracking, tilt } from '../lib/motion';
 import { showcaseState } from '../lib/showcaseState';
@@ -312,8 +313,8 @@ function GridView() {
             <TiltCard className={`group h-full overflow-hidden rounded-[28px] border p-7 shadow-card ${c.id === 'labayak' ? 'border-white/10 bg-brand-deep text-white' : 'border-line bg-surface'}`}>
               <motion.div layoutId={`card-${c.id}`} className="flex h-full flex-col">
                 <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full blur-3xl" style={{ background: `${c.color}40` }} />
-                <div className="relative h-20" style={{ transform: 'translateZ(40px)' }}>
-                  <Logo src={c.logo} name={l(c.name)} height={64} color={c.color} tone={c.id === 'labayak' ? 'light' : 'auto'} />
+                <div className="relative flex h-24 items-center">
+                  <Logo src={c.logo} name={l(c.name)} height={opticalHeight(c.logo, 1.5)} color={c.color} tone={c.id === 'labayak' ? 'light' : 'auto'} className="max-w-[220px]" />
                 </div>
                 <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] [:root[lang=ar]_&]:tracking-normal" style={{ color: c.id === 'labayak' ? c.color : undefined }}>
                   <span className={c.id === 'labayak' ? '' : 'text-accent-ink'}>{l(c.eyebrow)}</span>

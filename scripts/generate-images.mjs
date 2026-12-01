@@ -53,9 +53,9 @@ try {
     .haslogo h1,.haslogo .ar,.haslogo .eb{display:none}
   </style></head><body>
     <img class="globe" src="data:image/webp;base64,${posterData}">
-    <div class="txt${logoTag ? ' haslogo' : ''}">${logoTag}<div class="eb">Jeddah · Since 15 Years</div><h1>GraceLink<br>Group</h1>
+    <div class="txt${logoTag ? ' haslogo' : ''}">${logoTag}<div class="eb">Jeddah · Since 2010</div><h1>GraceLink<br>Group</h1>
     <div class="tag">The Name You Can Trust</div><div class="ar">غريس لينك — الاسم الذي تثق به</div><div class="bar"></div>
-    <div class="svc">Travel · Umrah · Digital · Delivery · Repairs</div></div></body></html>`);
+    <div class="svc">Travel · Umrah · Digital · Logistics · Maintenance</div></div></body></html>`);
   await og.waitForTimeout(300);
   const ogPng = await og.screenshot({ type: 'png' });
   await sharp(ogPng).jpeg({ quality: 86, mozjpeg: true }).toFile(out('og-image.jpg'));
