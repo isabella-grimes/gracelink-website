@@ -12,7 +12,27 @@
     // Only the contact API runs the Worker; everything else is served as a static asset
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true },
+  // Workers Logs, traces and issues — view them in the dashboard under your Worker → Observability.
+  // Only /api/* runs the Worker (static files are served without it), so this covers the contact API.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": false,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    },
+    "issues": {
+      "enabled": true
+    }
+  },
   // Plain (non-secret) settings. Secrets (TURNSTILE_SECRET, RESEND_API_KEY) are set in the
   // Cloudflare dashboard and are never stored here. keep_vars stops deploys from removing
   // variables you add in the dashboard (CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL).

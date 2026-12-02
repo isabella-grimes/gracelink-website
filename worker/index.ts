@@ -17,6 +17,12 @@ export default {
     if (url.pathname === '/api/contact') {
       const res = await handleContact(request, env);
       res.headers.set('X-Content-Type-Options', 'nosniff');
+      // One structured line per submission for Workers Logs — outcome only, never form data or secrets
+      const outcome = (await res
+        .clone()
+        .json()
+        .catch(() => ({}))) as { ok?: boolean; error?: string };
+      console.log(JSON.stringify({ event: 'contact_form', status: res.status, ok: outcome.ok === true, error: outcome.error ?? null, country: request.cf?.country ?? null }));
       return res;
     }
     if (url.pathname.startsWith('/api/')) {

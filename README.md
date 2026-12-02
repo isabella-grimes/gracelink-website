@@ -71,7 +71,8 @@ The project still works on Cloudflare **Pages** too: `functions/api/contact.ts` 
 
 ### Files Cloudflare uses
 
-- `wrangler.jsonc`: Worker name, assets directory, single-page-app fallback, and `run_worker_first: ["/api/*"]`. The Arabic page `/ar/` is a real file generated at build time.
+- `wrangler.jsonc`: Worker name, assets directory, single-page-app fallback, and `run_worker_first: ["/api/*"]`.
+  It also enables Workers observability: logs (persisted, invocation logs), traces and issues, all at 100% sampling. View them under your Worker → **Observability**. Each contact-form submission writes one line, `{"event":"contact_form","status":…,"error":…}`, which records the outcome only, never the visitor's details. The Arabic page `/ar/` is a real file generated at build time.
 - `public/_redirects`: your own redirects (no catch-all needed; the SPA fallback is configured in `wrangler.jsonc`).
 - `public/_headers`: security headers (CSP, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS) and caching.
   - Hashed build files live in `/assets/app/*` and are cached for a year (`immutable`).
