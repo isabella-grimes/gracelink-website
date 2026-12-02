@@ -156,5 +156,18 @@
     "whatsappFab": "تحدث مع غريس لينك عبر واتساب",
     "opensNewTab": "(يفتح في نافذة جديدة)",
     "logo": "شعار {{name}}"
+  },
+  "offices": {
+    "eyebrow": "حضورنا العالمي",
+    "title": "مكاتب غريس لينك للسفر والسياحة حول العالم",
+    "subtitle": "{{total}} مكتبًا في {{countries}} دول — أينما بدأت رحلتك، ستجد مكتبًا لغريس لينك بالقرب منك.",
+    "offices_one": "مكتب",
+    "offices_two": "مكتبان",
+    "offices_few": "مكاتب",
+    "offices_many": "مكتبًا",
+    "offices_other": "مكتب",
+    "offices_zero": "مكاتب",
+    "total": "مكتبًا",
+    "countries": "دول"
   }
 }

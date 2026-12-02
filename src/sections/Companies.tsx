@@ -311,7 +311,7 @@ function GridView() {
     <div className="container mt-12">
       <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {companies.map((c, i) => (
-          <Reveal as="li" key={c.id} delay={i * 0.06}>
+          <Reveal as="li" key={c.id} delay={i * 0.06} className="h-full">
             <TiltCard className={`group h-full overflow-hidden rounded-[28px] border p-7 shadow-card ${c.id === 'labayak' ? 'border-white/10 bg-brand-deep text-white' : 'border-line bg-surface'}`}>
               <motion.div layoutId={`card-${c.id}`} className="flex h-full flex-col">
                 <div aria-hidden="true" className="pointer-events-none absolute -end-16 -top-16 h-48 w-48 rounded-full blur-3xl" style={{ background: `${c.color}40` }} />

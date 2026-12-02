@@ -3,6 +3,7 @@ import { About } from './About';
 import { Companies } from './Companies';
 import { Contact } from './Contact';
 import { IATA } from './IATA';
+import { Offices } from './Offices';
 import { Partners } from './Partners';
 import { WhyUs } from './WhyUs';
 
@@ -18,6 +19,7 @@ export default function BelowFold() {
       <IATA />
       <Partners />
       <WhyUs />
+      <Offices />
       <Contact />
     </>
   );

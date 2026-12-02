@@ -25,12 +25,13 @@ export function WhyUs() {
           {TILES.map((tile, i) => (
             <motion.li
               key={tile.key}
+              className="h-full"
               initial={reduced ? false : { opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '0px 0px -10% 0px' }}
               transition={{ duration: 0.7, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
             >
-              <TiltCard className="group h-full rounded-[28px] border border-line bg-surface p-7 shadow-card">
+              <TiltCard className="group flex h-full flex-col rounded-[28px] border border-line bg-surface p-7 shadow-card">
                 <motion.span
                   className="grid h-14 w-14 place-items-center rounded-2xl"
                   style={{ background: `${tile.color}1f`, color: tile.color }}

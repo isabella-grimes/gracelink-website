@@ -31,7 +31,7 @@ export function TiltCard({ children, max = 8, glare = true, className = '', ...r
   };
 
   return (
-    <div className="[perspective:1000px]">
+    <div className="h-full [perspective:1000px]">
       <motion.div
         {...rest}
         onPointerMove={onMove}

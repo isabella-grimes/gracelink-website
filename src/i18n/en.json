@@ -156,5 +156,14 @@
     "whatsappFab": "Chat with GraceLink on WhatsApp",
     "opensNewTab": "(opens in a new tab)",
     "logo": "{{name}} logo"
+  },
+  "offices": {
+    "eyebrow": "Global Presence",
+    "title": "GraceLink Travel & Tourism offices worldwide",
+    "subtitle": "{{total}} offices across {{countries}} countries — wherever your journey starts, there's a GraceLink office nearby.",
+    "offices_one": "office",
+    "offices_other": "offices",
+    "total": "Offices",
+    "countries": "Countries"
   }
 }
