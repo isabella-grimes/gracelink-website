@@ -12,8 +12,12 @@ export interface OfficeCountry {
   /** Brand name used in that country */
   brand: L;
   offices: number;
-  /** Optional note (e.g. "Headquarters") */
+  /** Optional note (e.g. "Head Office") */
   note?: L;
+  /** Show this office's phone lines (src/data/site.ts → offices) on the card */
+  contacts?: 'jeddah' | 'uk';
+  /** How many of those lines to show */
+  contactLimit?: number;
   color: string;
 }
 
@@ -24,7 +28,9 @@ export const officeCountries: OfficeCountry[] = [
     country: { en: 'Saudi Arabia', ar: 'المملكة العربية السعودية' },
     brand: { en: 'GraceLink Travel & Tourism', ar: 'غريس لينك للسفر والسياحة' },
     offices: 3,
-    note: { en: 'Headquarters · Jeddah', ar: 'المقر الرئيسي · جدة' },
+    note: { en: 'Head Office · Jeddah', ar: 'المكتب الرئيسي · جدة' },
+    contacts: 'jeddah',
+    contactLimit: 1,
     color: '#1FA33A',
   },
   {
@@ -41,6 +47,8 @@ export const officeCountries: OfficeCountry[] = [
     country: { en: 'United Kingdom', ar: 'المملكة المتحدة' },
     brand: { en: 'GraceLink UK', ar: 'غريس لينك المملكة المتحدة' },
     offices: 3,
+    note: { en: 'Grace Link Travel & Tourism Company Ltd.', ar: 'شركة غريس لينك للسفر والسياحة المحدودة' },
+    contacts: 'uk',
     color: '#D4A017',
   },
 ];

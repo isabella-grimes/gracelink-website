@@ -123,7 +123,8 @@ All text lives in **`src/data/`** and **`src/i18n/`**, so you never need to touc
 
 | File | What's in it |
 |---|---|
-| `src/data/site.ts` | Phones, WhatsApp number, address & Google Maps link, hours, IATA/CR/VAT numbers, client count, languages, social links |
+| `src/data/site.ts` | Offices and their phone lines (Jeddah Head Office: ticketing + GraceLink Digital lines; UK Branch), WhatsApp default, address & Google Maps link, hours, IATA/CR/VAT numbers, client count, languages, social links |
+| `src/data/offices.ts` | Offices worldwide: country, brand, office count, and which phone lines show on each card |
 | `src/data/companies.ts` | The 5 companies: names (EN/AR), pitch, services, Digital's stats & columns, gov/bank services, Tabby & Tamara badge, website links, prefilled WhatsApp messages, brand colours |
 | `src/data/partners.ts` | Government / bank / payment logos in the marquee |
 | `src/data/locations.ts` | Globe pins (cities, services per pin) and flight arcs |

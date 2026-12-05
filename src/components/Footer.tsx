@@ -63,15 +63,22 @@ export function Footer() {
 
           <div className="md:col-span-3">
             <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">{t('footer.contact')}</p>
-            <ul className="mt-4 space-y-3 text-white/80">
-              {site.phones.map((p) => (
-                <li key={p.tel}>
-                  <a href={`tel:${p.tel}`} className="inline-flex items-center gap-2 hover:text-white" dir="ltr">
-                    <Icon name="phone" size={16} /> {p.display}
-                  </a>
+            <ul className="mt-4 space-y-4 text-white/80">
+              {site.offices.map((office) => (
+                <li key={office.id}>
+                  <p className="text-sm font-semibold text-white">{l(office.name)}</p>
+                  <ul className="mt-1.5 space-y-1.5">
+                    {office.lines.map((p) => (
+                      <li key={p.tel}>
+                        <a href={`tel:${p.tel}`} className="inline-flex items-center gap-2 text-sm hover:text-white" aria-label={`${p.display} — ${l(p.label)}`}>
+                          <Icon name="phone" size={14} /> <bdi dir="ltr">{p.display}</bdi>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
-              <li className="flex items-start gap-2">
+              <li className="flex items-start gap-2 text-sm">
                 <Icon name="pin" size={16} className="mt-1" />
                 <span>
                   <Ph value={l(site.address.street)} />, {l(site.address.city)}

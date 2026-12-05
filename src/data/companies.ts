@@ -191,7 +191,7 @@ export const companies: Company[] = [
     ],
     url: 'https://gracelinkdigital.com',
     urlLabel: { en: 'Visit gracelinkdigital.com', ar: 'زيارة gracelinkdigital.com' },
-    whatsapp: '966536652276',
+    whatsapp: '966550430050',
     whatsappMessage: {
       en: 'Hello GraceLink Digital, I would like to talk about a project for my brand.',
       ar: 'السلام عليكم، أرغب في مناقشة مشروع لعلامتي التجارية مع غريس لينك الرقمية.',

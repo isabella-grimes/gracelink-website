@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { ContactForm } from '../components/ContactForm';
 import { Icon } from '../components/Icon';
+import { PhoneLine } from '../components/PhoneLine';
 import { Ph } from '../components/Placeholder';
 import { Reveal } from '../components/Reveal';
 import { SectionHeading } from '../components/SplitText';
 import { isPlaceholder, site } from '../data/site';
 import { useLang } from '../i18n';
-import { waLink } from '../lib/whatsapp';
 
 /** Google Maps embed, mounted only when scrolled near (keeps third-party JS off the critical path). */
 function LazyMap() {
@@ -48,26 +48,37 @@ export function Contact() {
         <SectionHeading id="contact-title" eyebrow={t('contact.eyebrow')} title={t('contact.title')} intro={t('contact.subtitle')} />
         <div className="mt-14 grid gap-10 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5">
-            {site.phones.map((p, i) => (
-              <Reveal key={p.tel} delay={i * 0.08} className="rounded-[28px] border border-line bg-bg p-6">
-                <p className="text-sm font-medium text-muted">{i === 0 ? 'GraceLink Group' : l({ en: 'Second line', ar: 'الخط الثاني' })}</p>
-                <p className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl" dir="ltr" style={{ textAlign: 'start' }}>
-                  <bdi>{p.display}</bdi>
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <a href={`tel:${p.tel}`} className="btn-primary !min-h-[44px] !px-5 !py-2 text-sm">
-                    <Icon name="phone" size={16} /> {t('contact.call')}
-                  </a>
-                  <a href={waLink(p.whatsapp)} target="_blank" rel="noopener noreferrer" className="btn !min-h-[44px] bg-[#25D366] !px-5 !py-2 text-sm text-[#05301a] hover:bg-[#2fe072]" aria-label={`${t('contact.whatsapp')} ${p.display} ${t('common.opensNewTab')}`}>
-                    <Icon name="whatsapp" size={16} /> {t('contact.whatsapp')}
-                  </a>
+            {site.offices.map((office, i) => (
+              <Reveal key={office.id} delay={i * 0.08} className="rounded-[28px] border border-line bg-bg p-6">
+                <div className="flex items-start gap-3">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-brand-gold font-display text-xs font-extrabold text-accent-ink" aria-hidden="true">
+                    {office.country}
+                  </span>
+                  <div>
+                    <h3 className="font-display text-lg font-bold leading-tight text-ink">{l(office.name)}</h3>
+                    <p className="text-sm text-muted">{l(office.company)}</p>
+                  </div>
                 </div>
+                <div className="mt-5 space-y-4 divide-y divide-line [&>*:not(:first-child)]:pt-4">
+                  {office.lines.map((line) => (
+                    <PhoneLine key={line.tel} line={line} />
+                  ))}
+                </div>
+                {office.services && (
+                  <ul className="mt-5 flex flex-wrap gap-1.5">
+                    {office.services.map((sv) => (
+                      <li key={sv.en} className="chip">
+                        <Icon name="check" size={13} className="text-brand-green" /> {l(sv)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </Reveal>
             ))}
             <Reveal delay={0.16} className="grid gap-4 rounded-[28px] border border-line bg-bg p-6 sm:grid-cols-2">
               <div>
                 <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                  <Icon name="pin" size={16} className="text-accent" /> {t('contact.address')}
+                  <Icon name="pin" size={16} className="text-accent" /> {l(site.offices[0].name)}
                 </p>
                 <p className="mt-1.5 text-muted">
                   <Ph value={l(site.address.street)} />

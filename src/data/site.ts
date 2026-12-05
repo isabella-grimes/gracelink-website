@@ -23,6 +23,23 @@ export interface Phone {
   tel: string;
   /** Digits only, international format, for https://wa.me/ links */
   whatsapp: string;
+  /** What this line is for */
+  label: L;
+  /** schema.org contactType */
+  contactType: string;
+}
+
+/** An office with its own phone lines (Contact section, footer, structured data). */
+export interface OfficeContact {
+  id: 'jeddah' | 'uk';
+  name: L;
+  /** Company name used at this office */
+  company: L;
+  /** ISO country code */
+  country: 'SA' | 'GB';
+  lines: Phone[];
+  /** Optional list of services offered at this office */
+  services?: L[];
 }
 
 export const site = {
@@ -36,10 +53,67 @@ export const site = {
   /** Number shown in the "Happy Clients" counter (shown compact, e.g. 1M+). */
   clients: '1000000',
 
-  phones: [
-    { display: '053 665 2276', tel: '+966536652276', whatsapp: '966536652276' },
-    { display: '055 563 0681', tel: '+966555630681', whatsapp: '966555630681' },
-  ] as Phone[],
+  /** Offices and their phone lines (Call + WhatsApp on every number). */
+  offices: [
+    {
+      id: 'jeddah',
+      name: { en: 'Jeddah Head Office', ar: 'المكتب الرئيسي في جدة' },
+      company: { en: 'GraceLink Group', ar: 'مجموعة غريس لينك' },
+      country: 'SA',
+      lines: [
+        {
+          display: '+966 53 665 2276',
+          tel: '+966536652276',
+          whatsapp: '966536652276',
+          label: { en: 'Ticketing & travel enquiries', ar: 'التذاكر واستفسارات السفر' },
+          contactType: 'customer service',
+        },
+        {
+          display: '+966 55 043 0050',
+          tel: '+966550430050',
+          whatsapp: '966550430050',
+          label: { en: 'GraceLink Digital — web & software development', ar: 'غريس لينك الرقمية — تطوير المواقع والبرمجيات' },
+          contactType: 'sales',
+        },
+        {
+          display: '+966 55 563 0681',
+          tel: '+966555630681',
+          whatsapp: '966555630681',
+          label: { en: 'GraceLink Digital — web & software development', ar: 'غريس لينك الرقمية — تطوير المواقع والبرمجيات' },
+          contactType: 'sales',
+        },
+      ],
+    },
+    {
+      id: 'uk',
+      name: { en: 'UK Branch', ar: 'فرع المملكة المتحدة' },
+      company: { en: 'Grace Link Travel & Tourism Company Ltd.', ar: 'شركة غريس لينك للسفر والسياحة المحدودة' },
+      country: 'GB',
+      lines: [
+        {
+          display: '+44 7350 490078',
+          tel: '+447350490078',
+          whatsapp: '447350490078',
+          label: { en: 'Call / WhatsApp', ar: 'اتصال / واتساب' },
+          contactType: 'customer service',
+        },
+        {
+          display: '+44 7454 985950',
+          tel: '+447454985950',
+          whatsapp: '447454985950',
+          label: { en: 'Call / WhatsApp', ar: 'اتصال / واتساب' },
+          contactType: 'customer service',
+        },
+      ],
+      services: [
+        { en: 'Schengen visas for UK residents — 29 countries, one visa', ar: 'تأشيرة شنغن للمقيمين في المملكة المتحدة — 29 دولة بتأشيرة واحدة' },
+        { en: 'Complete file preparation', ar: 'تجهيز الملف بالكامل' },
+        { en: 'Appointment booking', ar: 'حجز المواعيد' },
+        { en: 'Hotel & flight reservations', ar: 'حجوزات الفنادق والطيران' },
+        { en: 'Travel insurance', ar: 'تأمين السفر' },
+      ],
+    },
+  ] as OfficeContact[],
 
   /** Default number used by the floating WhatsApp button & hero CTA. */
   primaryWhatsapp: '966536652276',

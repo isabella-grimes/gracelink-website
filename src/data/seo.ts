@@ -38,7 +38,9 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     return found ? `${site.url}/assets/${found}` : undefined;
   };
   const l = (v: { en: string; ar: string }) => v[lang];
-  const telephones = site.phones.map((p) => p.tel);
+  const jeddah = site.offices.find((o) => o.id === 'jeddah')!;
+  const uk = site.offices.find((o) => o.id === 'uk');
+  const telephones = jeddah.lines.map((p) => p.tel);
   const address = {
     '@type': 'PostalAddress',
     ...(isPlaceholder(site.address.street.en) ? {} : { streetAddress: l(site.address.streetAddress) }),
@@ -100,13 +102,30 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     image: ogImage,
     telephone: telephones[0],
     openingHoursSpecification,
-    contactPoint: site.phones.map((p) => ({
-      '@type': 'ContactPoint',
-      telephone: p.tel,
-      contactType: 'customer service',
-      areaServed: 'SA',
-      availableLanguage: ['Arabic', 'English', 'Urdu', 'Hindi'],
-    })),
+    contactPoint: site.offices.flatMap((o) =>
+      o.lines.map((p) => ({
+        '@type': 'ContactPoint',
+        telephone: p.tel,
+        contactType: p.contactType,
+        description: p.label.en,
+        areaServed: o.country,
+        availableLanguage: ['Arabic', 'English', 'Urdu', 'Hindi'],
+      })),
+    ),
+    ...(uk
+      ? {
+          department: {
+            '@type': 'TravelAgency',
+            '@id': `${site.url}/#uk-branch`,
+            name: l(uk.company),
+            alternateName: 'GraceLink UK',
+            telephone: uk.lines.map((p) => p.tel),
+            address: { '@type': 'PostalAddress', addressCountry: 'GB' },
+            areaServed: 'GB',
+            ...(uk.services ? { knowsAbout: uk.services.map((s) => s.en) } : {}),
+          },
+        }
+      : {}),
     address,
     ...(sameAs.length ? { sameAs } : {}),
     ...(isPlaceholder(site.vatNumber) ? {} : { vatID: site.vatNumber }),

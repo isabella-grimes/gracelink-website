@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion';
 import { Counter } from '../components/Counter';
 import { Icon } from '../components/Icon';
+import { PhoneLine } from '../components/PhoneLine';
 import { SectionHeading } from '../components/SplitText';
 import { officeCountries, totalOffices } from '../data/offices';
+import { site } from '../data/site';
 import { useLang } from '../i18n';
 import { useReducedMotion } from '../lib/media';
 
@@ -16,8 +18,8 @@ export function Offices() {
     <section id="offices" aria-labelledby="offices-title" className="on-dark space-bg relative overflow-hidden py-24 text-white md:py-32">
       <div aria-hidden="true" className="pointer-events-none absolute -end-40 top-1/2 h-[520px] w-[520px] -translate-y-1/2 rounded-full border border-white/5" />
       <div aria-hidden="true" className="pointer-events-none absolute -end-20 top-1/2 h-[360px] w-[360px] -translate-y-1/2 rounded-full border border-dashed border-brand-gold/15" />
-      <div className="container relative grid items-center gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+      <div className="container relative grid items-center gap-14 xl:grid-cols-12">
+        <div className="xl:col-span-4">
           <SectionHeading id="offices-title" tone="light" eyebrow={t('offices.eyebrow')} title={t('offices.title')} intro={t('offices.subtitle', { total: totalOffices, countries })} />
           <dl className="mt-10 flex gap-10">
             <div className="flex flex-col">
@@ -35,7 +37,7 @@ export function Offices() {
           </dl>
         </div>
 
-        <ul className="grid gap-5 sm:grid-cols-3 lg:col-span-7">
+        <ul className="grid gap-5 md:grid-cols-3 xl:col-span-8">
           {officeCountries.map((c, i) => (
             <motion.li
               key={c.id}
@@ -58,13 +60,23 @@ export function Offices() {
                 </div>
                 <h3 className="mt-5 font-display text-lg font-bold leading-snug">{l(c.country)}</h3>
                 <p className="mt-1 text-sm text-white/70">{l(c.brand)}</p>
-                {c.note && <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-gold [:root[lang=ar]_&]:text-sm [:root[lang=ar]_&]:tracking-normal">{l(c.note)}</p>}
-                <p className="mt-auto flex items-baseline gap-2 pt-6">
+                {/* fixed-height note slot so the office counts line up across cards */}
+                <p className="mt-2 min-h-[2.6rem] text-xs font-semibold uppercase leading-snug tracking-[0.12em] text-brand-gold [:root[lang=ar]_&]:text-sm [:root[lang=ar]_&]:tracking-normal">
+                  {c.note ? l(c.note) : null}
+                </p>
+                <p className="mt-4 flex items-baseline gap-2">
                   <span className="font-display text-5xl font-extrabold" style={{ color: c.color }}>
                     <Counter to={c.offices} />
                   </span>
                   <span className="text-sm font-semibold text-white/80">{t('offices.offices', { count: c.offices })}</span>
                 </p>
+                {c.contacts && (
+                  <div className="mt-auto space-y-3 border-t border-white/10 pt-4 [&:not(:first-child)]:mt-5">
+                    {(site.offices.find((o) => o.id === c.contacts)?.lines ?? []).slice(0, c.contactLimit ?? 99).map((line) => (
+                      <PhoneLine key={line.tel} line={line} onDark compact />
+                    ))}
+                  </div>
+                )}
               </article>
             </motion.li>
           ))}

@@ -65,9 +65,13 @@ function headFor(lang: Lang): string {
 function noscriptFor(lang: Lang): string {
   const l = (v: { en: string; ar: string }) => esc(v[lang]);
   const items = companies.map((c) => `<li><strong>${l(c.name)}</strong> — ${l(c.pitch)}</li>`).join('');
-  const phones = site.phones
-    .map((p) => `<a href="tel:${p.tel}">${p.display}</a> · <a href="https://wa.me/${p.whatsapp}">WhatsApp</a>`)
-    .join('<br />');
+  const phones = site.offices
+    .map(
+      (o) =>
+        `<strong>${l(o.name)}</strong><br />` +
+        o.lines.map((p) => `${l(p.label)}: <a href="tel:${p.tel}">${p.display}</a> · <a href="https://wa.me/${p.whatsapp}">WhatsApp</a>`).join('<br />'),
+    )
+    .join('<br /><br />');
   return `<noscript><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>${l(site.name)}</h1><p>${l(site.tagline)}</p><ul>${items}</ul><p>${phones}</p></div></noscript>`;
 }
 
