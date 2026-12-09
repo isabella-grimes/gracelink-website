@@ -18,7 +18,7 @@ export function Footer() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(800px_400px_at_80%_0%,rgba(30,91,216,.25),transparent_60%)]" />
       <div className="container relative py-16 md:py-20">
         <div className="grid gap-12 md:grid-cols-12">
-          <div className="md:col-span-4">
+          <div className="md:col-span-5">
             <Logo src={groupLogo} name="GraceLink Group" height={132} tone="light" color="#D4A017" />
             <p className="mt-5 max-w-sm font-display text-lg font-semibold text-white/90">{l(site.tagline)}</p>
             {socials.length > 0 && (
@@ -37,7 +37,7 @@ export function Footer() {
             )}
           </div>
 
-          <nav className="md:col-span-2" aria-label={t('footer.quickLinks')}>
+          <nav className="md:col-span-3" aria-label={t('footer.quickLinks')}>
             <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">{t('footer.quickLinks')}</p>
             <ul className="mt-4 space-y-2.5">
               {NAV_SECTIONS.map((id) => (
@@ -50,18 +50,7 @@ export function Footer() {
             </ul>
           </nav>
 
-          <div className="md:col-span-3">
-            <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">{t('footer.companies')}</p>
-            <ul className="mt-4 space-y-5">
-              {companies.map((c) => (
-                <li key={c.id}>
-                  <Logo src={c.logo} name={l(c.name)} height={opticalHeight(c.logo, 1.35, { light: true })} tone="light" color={c.color} className="max-w-[210px]" />
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-3">
+          <div className="md:col-span-4">
             <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">{t('footer.contact')}</p>
             <ul className="mt-4 space-y-4 text-white/80">
               {site.offices.map((office) => (
@@ -88,7 +77,18 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-white/70 md:flex-row md:items-center md:justify-between">
+
+        <div className="mt-14 border-t border-white/10 pt-8">
+          <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">{t('footer.companies')}</p>
+          <ul className="-mx-5 mt-5 flex snap-x scroll-px-5 items-center gap-x-8 overflow-x-auto px-5 pb-2 md:mx-0 md:scroll-px-0 md:gap-x-12 md:overflow-visible md:px-0 outline-none focus-visible:ring-2 focus-visible:ring-brand-gold" aria-label={t('footer.companies')} tabIndex={0}>
+            {companies.map((c) => (
+              <li key={c.id} className="shrink-0 snap-start">
+                <Logo src={c.logo} name={l(c.name)} height={opticalHeight(c.logo, 0.9, { light: true })} tone="light" color={c.color} />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-white/70 md:flex-row md:items-center md:justify-between">
           <p>{t('footer.rights')}</p>
           <p className="flex flex-wrap gap-x-6 gap-y-1">
             <span>
