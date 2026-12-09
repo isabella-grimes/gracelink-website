@@ -1,13 +1,18 @@
 import { useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Color, Group, MeshPhongMaterial, SRGBColorSpace, type PerspectiveCamera, type Texture } from 'three';
+import { Color, Group, Mesh, MeshPhongMaterial, SRGBColorSpace, type PerspectiveCamera, type Texture } from 'three';
 import { saudiFocus } from '../data/locations';
 import { heroState, markGlobeReady } from '../lib/heroState';
 import { distanceForDiameter, globeLayout, GLOBE_FOV, POSTER_GLOBE_FRACTION } from '../lib/globeLayout';
 import { Atmosphere } from './Atmosphere';
 import { FlightArcs } from './FlightArcs';
 import { damp, lerp, nearestAngle, rotationForLatLon, smoothstep } from './geo';
+
+/** Clouds drift eastward relative to the ground (rad/s) — they keep moving even when the globe settles. */
+const CLOUD_DRIFT = 0.014;
+/** Auto-rotation speed (rad/s) — roughly one turn every 80 s. */
+const AUTO_SPIN = 0.09;
 import { PinMarkers } from './Pins';
 
 export interface GlobeProps {
@@ -34,11 +39,12 @@ const control = {
 
 function useEarthMaterial(quality: 'high' | 'low') {
   const size = quality === 'high' ? '2k' : '1k';
-  const [day, bump, specular, night] = useTexture([
+  const [day, bump, specular, night, clouds] = useTexture([
     `/assets/textures/earth-day-${size}.webp`,
     `/assets/textures/earth-bump-${size}.webp`,
     `/assets/textures/earth-specular-${size}.webp`,
     `/assets/textures/earth-night-${size}.webp`,
+    `/assets/textures/earth-clouds-${size}.webp`,
   ]) as Texture[];
   const { gl } = useThree();
 
@@ -46,21 +52,40 @@ function useEarthMaterial(quality: 'high' | 'low') {
     day.colorSpace = SRGBColorSpace;
     night.colorSpace = SRGBColorSpace;
     const aniso = Math.min(quality === 'high' ? 8 : 2, gl.capabilities.getMaxAnisotropy());
-    [day, bump, specular, night].forEach((t) => (t.anisotropy = aniso));
+    [day, bump, specular, night, clouds].forEach((t) => (t.anisotropy = aniso));
 
     const mat = new MeshPhongMaterial({
       map: day,
       bumpMap: bump,
       bumpScale: quality === 'high' ? 4 : 2.5,
       specularMap: specular,
-      specular: new Color('#3a5a8c'),
-      shininess: 18,
+      specular: new Color('#8da2c8'),
+      shininess: 26,
     });
+    // Shared with the cloud layer so the shadows follow the drifting clouds
+    const cloudOffset = { value: 0 };
+    mat.userData.cloudOffset = cloudOffset;
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uNight = { value: night };
-      shader.uniforms.uRim = { value: new Color('#5b97ff') };
+      shader.uniforms.uClouds = { value: clouds };
+      shader.uniforms.uCloudOffset = cloudOffset;
+      shader.uniforms.uRimCool = { value: new Color('#3d74e6') };
+      shader.uniforms.uRimWarm = { value: new Color('#ffb066') };
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uNight;\nuniform vec3 uRim;')
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform sampler2D uNight;\nuniform sampler2D uClouds;\nuniform float uCloudOffset;\nuniform vec3 uRimCool;\nuniform vec3 uRimWarm;',
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          // deeper, richer oceans
+          float water = texture2D(specularMap, vSpecularMapUv).r;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.52, 0.66, 1.0), water * 0.6);
+          // soft shadows of the cloud layer (sampled slightly offset, as if cast by the sun)
+          float cloudShadow = texture2D(uClouds, vec2(vMapUv.x - uCloudOffset + 0.0035, vMapUv.y + 0.002)).r;
+          diffuseColor.rgb *= 1.0 - cloudShadow * 0.38;`,
+        )
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
@@ -72,19 +97,34 @@ function useEarthMaterial(quality: 'high' | 'low') {
         )
         .replace(
           '#include <opaque_fragment>',
-          `outgoingLight += uRim * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0) * 0.55;
+          `#if NUM_DIR_LIGHTS > 0
+            // atmospheric rim inside the disc: warm on the sunlit limb, faint blue elsewhere
+            float sunAmt = smoothstep(-0.15, 0.85, dot(normal, directionalLights[0].direction));
+            float fres = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
+            outgoingLight += mix(uRimCool * 0.35, uRimWarm, sunAmt) * fres * (0.25 + 0.95 * sunAmt);
+          #endif
           #include <opaque_fragment>`,
         );
     };
-    return mat;
-  }, [day, bump, specular, night, gl, quality]);
+    const cloudMaterial = new MeshPhongMaterial({
+      color: '#ffffff',
+      alphaMap: clouds,
+      transparent: true,
+      depthWrite: false,
+      opacity: 0.95,
+      shininess: 4,
+      specular: new Color('#222222'),
+    });
+    return { material: mat, cloudMaterial, cloudOffset };
+  }, [day, bump, specular, night, clouds, gl, quality]);
 }
 
 export function Globe({ quality, reducedMotion, rtl, poster }: GlobeProps) {
   const position = useRef<Group>(null);
   const tiltGroup = useRef<Group>(null);
   const spinGroup = useRef<Group>(null);
-  const material = useEarthMaterial(quality);
+  const { material, cloudMaterial, cloudOffset } = useEarthMaterial(quality);
+  const cloudLayer = useRef<Mesh>(null);
   const { camera, size, gl, invalidate } = useThree();
   const frames = useRef(0);
 
@@ -192,9 +232,15 @@ export function Globe({ quality, reducedMotion, rtl, poster }: GlobeProps) {
       control.tilt = Math.min(1.1, Math.max(-0.5, control.tilt + control.velTilt * dt));
       control.velSpin *= Math.exp(-dt * 2.8);
       control.velTilt *= Math.exp(-dt * 2.8);
-      if (!reducedMotion && idle && p < 0.02) control.spin += dt * 0.06;
+      if (!reducedMotion && idle && p < 0.02) control.spin += dt * AUTO_SPIN;
       // ease tilt back toward a pleasant default when idle
       if (idle) control.tilt = lerp(control.tilt, START.tilt, damp(0.6, dt));
+    }
+
+    // Clouds keep drifting (also while the globe settles on Saudi Arabia)
+    if (cloudLayer.current && !reducedMotion && !poster) {
+      cloudLayer.current.rotation.y += dt * CLOUD_DRIFT;
+      cloudOffset.value = cloudLayer.current.rotation.y / (Math.PI * 2);
     }
 
     // Blend user orientation → Saudi focus as the user scrolls
@@ -231,11 +277,16 @@ export function Globe({ quality, reducedMotion, rtl, poster }: GlobeProps) {
           <mesh material={material}>
             <sphereGeometry args={[1, quality === 'high' ? 128 : 64, quality === 'high' ? 96 : 48]} />
           </mesh>
+          <mesh ref={cloudLayer} material={cloudMaterial} scale={1.012} renderOrder={1}>
+            <sphereGeometry args={[1, quality === 'high' ? 96 : 48, quality === 'high' ? 72 : 36]} />
+          </mesh>
           {!poster && <PinMarkers animate={!reducedMotion} />}
           {!poster && !reducedMotion && <FlightArcs />}
         </group>
       </group>
-      <Atmosphere />
+      {/* tight bright rim + wide warm haze on the sunlit side */}
+      <Atmosphere scale={1.05} power={1.6} intensity={1.3} coolAmount={0.5} warm="#ffd27a" />
+      <Atmosphere scale={1.42} power={2.4} intensity={0.62} coolAmount={0.12} warm="#ffbf5e" />
     </group>
   );
 }

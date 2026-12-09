@@ -28,7 +28,9 @@ export function Hero({ introDone }: { introDone: boolean }) {
   const [active, setActive] = useState(true);
   const webgl = useMemo(hasWebGL, []);
   const layout = globeLayout(size.w, size.h, isRTL);
-  const posterSize = (layout.dFrac * size.h) / POSTER_GLOBE_FRACTION;
+  // 0.4% smaller than the static shell's copy: an equal-or-larger image painted later
+  // would be counted as a new (late) Largest Contentful Paint. Invisible at this scale.
+  const posterSize = ((layout.dFrac * size.h) / POSTER_GLOBE_FRACTION) * 0.996;
 
   // Track the sticky viewport size (svh on mobile)
   useLayoutEffect(() => {

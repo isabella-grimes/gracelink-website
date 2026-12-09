@@ -5,6 +5,7 @@ import type { Plugin } from 'vite';
 import { companies } from '../src/data/companies';
 import { buildJsonLd, ogImage, seo, type Lang } from '../src/data/seo';
 import { site } from '../src/data/site';
+import { DESKTOP_DFRAC, POSTER_GLOBE_FRACTION } from '../src/lib/globeLayout';
 import ar from '../src/i18n/ar.json';
 import en from '../src/i18n/en.json';
 
@@ -91,9 +92,9 @@ function shellFor(lang: Lang): string {
   const rtl = lang === 'ar';
   return `<style>
 .gl-shell{position:absolute;top:0;left:0;right:0;z-index:1;height:100vh;height:100svh;transition:opacity .4s;overflow:hidden;color:#fff;background:radial-gradient(1200px 700px at 75% 40%,rgba(30,91,216,.28),transparent 60%),radial-gradient(900px 600px at 10% 90%,rgba(212,160,23,.1),transparent 60%),linear-gradient(180deg,#060b22,#0b1438)}
-.gl-shell>img{position:absolute;max-width:none;width:calc(min(102vw,52svh)/.8);height:auto;left:50%;top:34svh;transform:translate(-50%,-50%)}
+.gl-shell>img{position:absolute;max-width:none;width:calc(min(102vw,52svh)/${POSTER_GLOBE_FRACTION});height:auto;left:50%;top:34svh;transform:translate(-50%,-50%)}
 @media (min-width:640px){.gl-shell>img{top:36svh}}
-@media (min-width:900px) and (min-aspect-ratio:21/20){.gl-shell>img{width:105svh;left:${rtl ? 30 : 70}%;top:52svh}}
+@media (min-width:900px) and (min-aspect-ratio:21/20){.gl-shell>img{width:${(DESKTOP_DFRAC / POSTER_GLOBE_FRACTION) * 100}svh;left:${rtl ? 30 : 70}%;top:52svh}}
 .gl-shell .gl-t{position:absolute;inset-inline:0;bottom:96px;padding:0 20px;max-width:1320px;margin:0 auto}
 @media (min-width:768px){.gl-shell .gl-t{bottom:auto;top:50%;transform:translateY(-50%);padding:0 32px}}
 .gl-shell h1{font:800 clamp(2.6rem,7vw,5.5rem)/1.05 ${rtl ? 'Tajawal' : "'Montserrat Variable'"},system-ui,sans-serif;margin:16px 0 0;max-width:42rem}

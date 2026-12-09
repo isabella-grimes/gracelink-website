@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { Suspense, useState } from 'react';
 import { GLOBE_FOV } from '../lib/globeLayout';
 import { isLowPowerDevice } from '../lib/media';
+import { SUN_DIRECTION } from './geo';
 import { Globe } from './Globe';
 import { PinOverlay } from './Pins';
 import { Stars } from './Stars';
@@ -42,8 +43,9 @@ export default function GlobeCanvas({ active, rtl, reducedMotion, poster = false
             onFallback={() => setDpr(1)}
           />
         )}
-        <ambientLight intensity={0.22} />
-        <directionalLight position={[-4, 2.2, 3.2]} intensity={2.4} />
+        {/* faint blue fill keeps the night side readable; warm-white sun from the left */}
+        <ambientLight intensity={0.1} color="#5a6fa8" />
+        <directionalLight position={SUN_DIRECTION.clone().multiplyScalar(10).toArray()} intensity={3.1} color="#fff4e6" />
         {!poster && <Stars count={lowPower ? 700 : 1600} animate={!reducedMotion} />}
         <Suspense fallback={null}>
           <Globe quality={quality} reducedMotion={reducedMotion} rtl={rtl} poster={poster} />

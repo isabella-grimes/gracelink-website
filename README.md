@@ -112,7 +112,7 @@ These are trademarks of their owners. They are shown to identify services handle
 
 Other generated media:
 
-- `public/assets/textures/earth-*-{2k,1k}.webp`: Earth day, night, bump and specular maps (NASA Blue Marble, public domain). The 2K set is for desktop and the 1K set for phones.
+- `public/assets/textures/earth-*-{2k,1k}.webp`: Earth day, night, bump, specular and cloud maps (NASA Blue Marble and fair-weather clouds, public domain). The 2K set is for desktop and the 1K set for phones.
 - `public/assets/globe-poster.webp` and `public/og-image.jpg`: the static globe (the LCP image shown before the 3D globe loads) and the social share card, which uses the group logo. To regenerate them after changing the globe or the branding, run `npm run build && npx vite preview --port 4173`, then `node scripts/generate-images.mjs` (needs Playwright with Chromium).
 
 ---

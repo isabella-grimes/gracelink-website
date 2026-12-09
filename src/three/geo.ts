@@ -53,3 +53,10 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Frame-rate independent damping factor. */
 export const damp = (lambda: number, dt: number) => 1 - Math.exp(-lambda * dt);
+
+/**
+ * Direction *towards* the sun (world space = view space here, the camera never rotates):
+ * from the left, slightly above and in front — a bright day side on the left, a soft
+ * terminator and a dark night side on the right, like a backlit planet photo.
+ */
+export const SUN_DIRECTION = new Vector3(-0.86, 0.34, 0.38).normalize();

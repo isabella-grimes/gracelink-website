@@ -5,7 +5,9 @@
  */
 export const GLOBE_FOV = 35;
 /** In the poster image the globe's diameter is this fraction of the image (room for the atmosphere glow). */
-export const POSTER_GLOBE_FRACTION = 0.8;
+export const POSTER_GLOBE_FRACTION = 0.6;
+/** Desktop globe diameter as a fraction of the viewport height */
+export const DESKTOP_DFRAC = 0.84;
 
 export interface GlobeLayout {
   /** Globe centre as a fraction of the viewport */
@@ -26,7 +28,7 @@ export function distanceForDiameter(dFrac: number, fov = GLOBE_FOV): number {
 export function globeLayout(width: number, height: number, rtl = false): GlobeLayout {
   const landscape = width / height > 1.05 && width >= 900;
   if (landscape) {
-    const dFrac = 0.84;
+    const dFrac = DESKTOP_DFRAC;
     return { cx: rtl ? 0.3 : 0.7, cy: 0.52, dFrac, distance: distanceForDiameter(dFrac), isMobile: false };
   }
   // Portrait / tablet: globe in the upper half, text below
