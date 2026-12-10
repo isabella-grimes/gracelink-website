@@ -8,7 +8,7 @@ import { site } from '../data/site';
 import { useLang } from '../i18n';
 
 export function IATA() {
-  const { t } = useLang();
+  const { t, l } = useLang();
   const points = t('iata.points', { returnObjects: true }) as unknown as string[];
   return (
     <section id="iata" aria-labelledby="iata-title" className="section overflow-hidden bg-bg">
@@ -21,12 +21,19 @@ export function IATA() {
           </div>
           <SectionHeading id="iata-title" eyebrow={t('iata.eyebrow')} title={t('iata.title')} />
           <Reveal>
-            <p className="mt-6 text-lg leading-relaxed text-muted">
-              {t('iata.text')}{' '}
-              <span className="font-semibold text-ink">
-                {t('iata.codeLabel')}: <Ph value={site.iataNumber} />.
-              </span>
-            </p>
+            <p className="mt-6 text-lg leading-relaxed text-muted">{t('iata.text')}</p>
+            <dl className="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-[auto_1fr]">
+              <div className="bg-surface px-5 py-4">
+                <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t('iata.codeLabel')}</dt>
+                <dd dir="ltr" className="mt-1 font-display text-2xl font-extrabold tabular-nums tracking-wider text-ink rtl:text-right">
+                  <Ph value={site.iataNumber} />
+                </dd>
+              </div>
+              <div className="bg-surface px-5 py-4">
+                <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t('iata.licenseeLabel')}</dt>
+                <dd className="mt-1 text-lg font-bold text-ink">{l(site.iataLicensee)}</dd>
+              </div>
+            </dl>
             <ul className="mt-8 space-y-3">
               {Array.isArray(points) &&
                 points.map((p) => (

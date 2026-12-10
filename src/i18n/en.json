@@ -73,7 +73,8 @@
     "eyebrow": "Certification",
     "title": "IATA Accredited Travel Agency",
     "text": "GraceLink Travel & Tourism is accredited by the International Air Transport Association (IATA).",
-    "codeLabel": "IATA Code",
+    "codeLabel": "IATA License No.",
+    "licenseeLabel": "Licensed agency",
     "verified": "Verified",
     "view": "View certificate",
     "certificateAlt": "Official IATA accreditation certificate of GraceLink Travel & Tourism",
@@ -151,6 +152,7 @@
     "contact": "Contact",
     "cr": "CR No.",
     "vat": "VAT No.",
+    "iata": "IATA No.",
     "rights": "© 2026 GraceLink Group. All rights reserved.",
     "social": "Follow us",
     "backToTop": "Back to top"

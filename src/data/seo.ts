@@ -81,6 +81,7 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
         hasCredential: {
           '@type': 'EducationalOccupationalCredential',
           credentialCategory: 'IATA Accreditation',
+          ...(isPlaceholder(site.iataNumber) ? {} : { identifier: site.iataNumber, name: `IATA accreditation ${site.iataNumber} — ${site.iataLicensee.en}` }),
           recognizedBy: { '@type': 'Organization', name: 'International Air Transport Association (IATA)' },
         },
         image: `${site.url}/og-image.jpg`,

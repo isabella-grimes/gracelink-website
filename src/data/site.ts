@@ -145,7 +145,9 @@ export const site = {
     ar: 'العربية · الإنجليزية · الأردية · الهندية',
   } as L,
 
-  iataNumber: '{{IATA_NUMBER}}',
+  /** IATA accreditation: numeric agent code and the agency name registered with IATA. */
+  iataNumber: '71237832',
+  iataLicensee: { en: 'Grace Link Travel & Tourism Agency', ar: 'وكالة غريس لينك للسفر والسياحة' } as L,
   crNumber: '7051405004',
   vatNumber: '314175520900003',
 

@@ -138,7 +138,6 @@ Unfilled placeholders show on the page with a dashed outline so they're easy to 
 
 | Placeholder | Where | Notes |
 |---|---|---|
-| `{{IATA_NUMBER}}` | `src/data/site.ts` → `iataNumber` | Shown in the IATA section; also added to JSON-LD once filled |
 | `{{SOCIAL_LINKS}}` | `site.ts` → `social[]` | Instagram is set (instagram.com/gracelinktravel). Add X, Facebook, TikTok, Snapchat, LinkedIn URLs if you have them; icons appear only for filled links |
 | `{{LANGUAGES}}` | `site.ts` → `languages` | Pre-filled with Arabic · English · Urdu · Hindi; adjust if needed |
 | `{{COMPANY_URL}}` | `src/data/companies.ts` → `url` (Travel, Delivery, Repairing) | The "Visit website" button appears once filled. Labayak links to https://labayak.com and Digital to https://gracelinkdigital.com |
