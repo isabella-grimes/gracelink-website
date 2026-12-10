@@ -74,6 +74,7 @@
     "title": "IATA Accredited Travel Agency",
     "text": "GraceLink Travel & Tourism is accredited by the International Air Transport Association (IATA).",
     "codeLabel": "IATA License No.",
+    "accreditedAgent": "IATA Accredited Agent",
     "licenseeLabel": "Licensed agency",
     "verified": "Verified",
     "view": "View certificate",
