@@ -179,6 +179,7 @@ const paths: Record<IconName, JSX.Element> = {
       <path d="m3 6 9 7 9-7" />
     </>
   ),
+  flip: <path d="M4.5 11a7.5 7.5 0 0 1 13.4-4.4L20 9M20 4v5h-5M19.5 13a7.5 7.5 0 0 1-13.4 4.4L4 15M4 20v-5h5" />,
   gyro: (
     <>
       <rect x="7" y="2.5" width="10" height="19" rx="2.5" />

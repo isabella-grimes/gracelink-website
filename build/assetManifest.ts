@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { imageSize } from 'image-size';
@@ -18,6 +19,18 @@ const IMAGE_EXT = /\.(svg|png|jpe?g|webp|avif|gif)$/i;
 export interface AssetInfo {
   w?: number;
   h?: number;
+  /** Short content hash, appended as ?v= so a changed file gets a new URL (busts browser caches) */
+  v?: string;
+}
+
+export function contentVersion(buf: Buffer): string {
+  return crypto.createHash('md5').update(buf).digest('hex').slice(0, 8);
+}
+
+/** `/assets/<rel>?v=<hash>` for build-time HTML; must match src/lib/assets.ts `assetUrl()`. */
+export function versionedAssetUrl(rel: string, publicDir = path.resolve('public')): string {
+  const file = path.join(publicDir, 'assets', rel);
+  return fs.existsSync(file) ? `/assets/${rel}?v=${contentVersion(fs.readFileSync(file))}` : `/assets/${rel}`;
 }
 
 function scan(root: string): Record<string, AssetInfo> {
@@ -32,10 +45,11 @@ function scan(root: string): Record<string, AssetInfo> {
       }
       if (entry.name.startsWith('.')) continue;
       const rel = path.relative(root, full).split(path.sep).join('/');
-      const info: AssetInfo = {};
+      const buf = fs.readFileSync(full);
+      const info: AssetInfo = { v: contentVersion(buf) };
       if (IMAGE_EXT.test(entry.name)) {
         try {
-          const dim = imageSize(fs.readFileSync(full));
+          const dim = imageSize(buf);
           if (dim.width && dim.height) {
             info.w = dim.width;
             info.h = dim.height;

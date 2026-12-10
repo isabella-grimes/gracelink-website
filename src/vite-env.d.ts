@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 
 declare module 'virtual:asset-manifest' {
-  const manifest: Record<string, { w?: number; h?: number }>;
+  const manifest: Record<string, { w?: number; h?: number; v?: string }>;
   export default manifest;
 }
 

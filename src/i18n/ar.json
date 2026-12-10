@@ -64,7 +64,10 @@
     "close": "إغلاق",
     "enableMotion": "تفعيل الحركة بالإمالة",
     "counter": "{{current}} من {{total}}",
-    "jumpTo": "عرض {{name}}"
+    "jumpTo": "عرض {{name}}",
+    "flip": "اقلب الشعار",
+    "flipHint": "اسحب للتدوير · انقر للقلب",
+    "flipHintTouch": "انقر للقلب"
   },
   "iata": {
     "eyebrow": "الاعتماد",

@@ -45,4 +45,5 @@ export type IconName =
   | 'sparkle'
   | 'mail'
   | 'gyro'
+  | 'flip'
   | 'award';

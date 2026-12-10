@@ -12,10 +12,23 @@ export interface AssetMeta {
 
 const EXTENSIONS = ['svg', 'webp', 'png', 'avif', 'jpg', 'jpeg'];
 
+function versioned(rel: string, v?: string): string {
+  return v ? `/assets/${rel}?v=${v}` : `/assets/${rel}`;
+}
+
 function exact(rel: string): AssetMeta | null {
   const info = manifest[rel];
   if (!info) return null;
-  return { url: `/assets/${rel}`, width: info.w, height: info.h };
+  return { url: versioned(rel, info.v), width: info.w, height: info.h };
+}
+
+/**
+ * URL of a file under /public/assets with its content hash as `?v=`, so browsers
+ * fetch a changed image right away instead of a cached copy. Same scheme as
+ * build/assetManifest.ts `versionedAssetUrl()` (used by the static HTML).
+ */
+export function assetUrl(rel: string): string {
+  return versioned(rel, manifest[rel]?.v);
 }
 
 /**

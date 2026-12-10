@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/assets';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useLang } from '../i18n';
@@ -9,7 +10,7 @@ const MAX_MS = 2500;
 /** Long enough for the logo animation to finish */
 const MIN_MS = 2000;
 
-const L = '/assets/logos/loader/';
+const L = (name: string) => assetUrl(`logos/loader/${name}.webp`);
 
 /**
  * The real GraceLink Group logo, assembled layer by layer (ring → G → skyline &
@@ -21,13 +22,13 @@ export function LogoLoader({ progress, offsetMs = 0 }: { progress: number; offse
     <div className="gl-loader" aria-hidden="true" style={{ ['--gl-t' as string]: `${-offsetMs}ms` }}>
       <div className="gl-loader__emblem">
         <span className="gl-loader__halo" />
-        <img className="gl-l-ring" src={`${L}ring.webp`} alt="" />
-        <img className="gl-l-g" src={`${L}g.webp`} alt="" />
-        <img className="gl-l-city" src={`${L}city.webp`} alt="" />
-        <img className="gl-l-globe" src={`${L}globe.webp`} alt="" />
+        <img className="gl-l-ring" src={L('ring')} alt="" />
+        <img className="gl-l-g" src={L('g')} alt="" />
+        <img className="gl-l-city" src={L('city')} alt="" />
+        <img className="gl-l-globe" src={L('globe')} alt="" />
         <span className="gl-loader__shine" />
       </div>
-      <img className="gl-l-word" src={`${L}word.webp`} alt="" width={520} height={165} />
+      <img className="gl-l-word" src={L('word')} alt="" width={520} height={165} />
       <div className="gl-loader__bar">
         <span style={{ transform: `scaleX(${progress})` }} />
       </div>

@@ -64,7 +64,10 @@
     "close": "Close",
     "enableMotion": "Enable tilt motion",
     "counter": "{{current}} of {{total}}",
-    "jumpTo": "Show {{name}}"
+    "jumpTo": "Show {{name}}",
+    "flip": "Flip logo",
+    "flipHint": "Drag to spin · Click to flip",
+    "flipHintTouch": "Tap to flip"
   },
   "iata": {
     "eyebrow": "Certification",

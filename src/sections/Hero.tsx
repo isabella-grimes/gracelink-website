@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/assets';
 import { motion } from 'framer-motion';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { site } from '../data/site';
@@ -168,7 +169,7 @@ export function Hero({ introDone }: { introDone: boolean }) {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 transition-opacity duration-700" style={{ opacity: ready ? 0 : 1, visibility: ready ? 'hidden' : 'visible' }}>
           <img
             ref={poster}
-            src="/assets/globe-poster.webp"
+            src={assetUrl('globe-poster.webp')}
             alt=""
             width={1024}
             height={1024}

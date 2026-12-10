@@ -6,6 +6,7 @@ import { companies } from '../src/data/companies';
 import { buildJsonLd, ogImage, seo, type Lang } from '../src/data/seo';
 import { site } from '../src/data/site';
 import { DESKTOP_DFRAC, POSTER_GLOBE_FRACTION } from '../src/lib/globeLayout';
+import { versionedAssetUrl } from './assetManifest';
 import ar from '../src/i18n/ar.json';
 import en from '../src/i18n/en.json';
 
@@ -83,8 +84,8 @@ function noscriptFor(lang: Lang): string {
  */
 /** Logo loading animation — same markup as src/components/Preloader.tsx (styles in src/styles/index.css). */
 function loaderMarkup(): string {
-  const L = '/assets/logos/loader/';
-  return `<div class="gl-loader"><div class="gl-loader__emblem"><span class="gl-loader__halo"></span><img class="gl-l-ring" src="${L}ring.webp" alt=""><img class="gl-l-g" src="${L}g.webp" alt=""><img class="gl-l-city" src="${L}city.webp" alt=""><img class="gl-l-globe" src="${L}globe.webp" alt=""><span class="gl-loader__shine"></span></div><img class="gl-l-word" src="${L}word.webp" alt="" width="520" height="165"><div class="gl-loader__bar gl-loader__bar--auto"><span></span></div></div>`;
+  const L = (name: string) => versionedAssetUrl(`logos/loader/${name}.webp`);
+  return `<div class="gl-loader"><div class="gl-loader__emblem"><span class="gl-loader__halo"></span><img class="gl-l-ring" src="${L('ring')}" alt=""><img class="gl-l-g" src="${L('g')}" alt=""><img class="gl-l-city" src="${L('city')}" alt=""><img class="gl-l-globe" src="${L('globe')}" alt=""><span class="gl-loader__shine"></span></div><img class="gl-l-word" src="${L('word')}" alt="" width="520" height="165"><div class="gl-loader__bar gl-loader__bar--auto"><span></span></div></div>`;
 }
 
 function shellFor(lang: Lang): string {
@@ -103,7 +104,7 @@ function shellFor(lang: Lang): string {
 .gl-pre .gl-pre-o{display:grid;place-items:center;position:fixed;inset:0;z-index:100;background:rgba(6,11,34,.84)}
 </style>
 <div class="gl-shell" aria-hidden="true">
-<img src="/assets/globe-poster.webp" alt="" width="1024" height="1024" fetchpriority="high" decoding="async">
+<img src="${versionedAssetUrl('globe-poster.webp')}" alt="" width="1024" height="1024" fetchpriority="high" decoding="async">
 <div class="gl-t"><h1>${esc(t.hero.title)}</h1><p>${esc(t.hero.subtitle)}</p></div>
 </div>
 <div class="gl-pre-o" aria-hidden="true">${loaderMarkup()}</div>`;
@@ -140,7 +141,7 @@ export function htmlI18n(): Plugin {
       order: 'pre',
       handler(html, ctx) {
         const lang: Lang = ctx.originalUrl?.startsWith('/ar') ? 'ar' : 'en';
-        return localize(html, lang);
+        return localize(html, lang).replace(/\/assets\/globe-poster\.webp(?!\?v=)/g, versionedAssetUrl('globe-poster.webp'));
       },
     },
     closeBundle() {

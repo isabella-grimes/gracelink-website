@@ -25,6 +25,8 @@ import {
 import type { Line2 } from 'three-stdlib';
 import { companies, type Company } from '../data/companies';
 import type { Lang } from '../data/seo';
+import { assetUrl } from '../lib/assets';
+import { logoSpin } from '../lib/logoSpin';
 import { isLowPowerDevice } from '../lib/media';
 import { tilt } from '../lib/motion';
 import { showcaseState } from '../lib/showcaseState';
@@ -128,7 +130,7 @@ function BrandGlow({ color, weight }: { color: string; weight: Weight }) {
 /* ───────────────────────── Travel: dotted world + plane orbit ───────────────────────── */
 
 function TravelAccent({ weight, animate, color, lowPower }: { weight: Weight; animate: boolean; color: string; lowPower: boolean }) {
-  const water = useTexture('/assets/textures/earth-specular-1k.webp') as Texture;
+  const water = useTexture(assetUrl('textures/earth-specular-1k.webp')) as Texture;
   const group = useRef<Group>(null);
   const globe = useRef<Group>(null);
   const plane = useRef<Group>(null);
@@ -468,7 +470,16 @@ function CompanyScene({ company, index, lang, animate, lowPower, dark }: { compa
       {company.scene === 'truck' && <LogisticsAccent weight={weight} animate={animate} color={company.color} />}
       {company.scene === 'roof' && <RepairAccent weight={weight} animate={animate} color={company.color} />}
       <group position={[0, 0.15, 0.3]}>
-        <FloatingLogo src={company.logo} name={company.name[lang]} color={company.color} weight={weight} animate={animate} onDark={company.id === 'labayak' || dark} />
+        <FloatingLogo
+          src={company.logo}
+          name={company.name[lang]}
+          color={company.color}
+          weight={weight}
+          animate={animate}
+          onDark={company.id === 'labayak' || dark}
+          back={{ eyebrow: company.eyebrow[lang], title: company.name[lang], tagline: company.tagline?.[lang] }}
+          spin
+        />
       </group>
     </group>
   );
@@ -483,6 +494,20 @@ function TiltRig({ children, animate }: { children: ReactNode; animate: boolean 
     ref.current.rotation.x += (tilt.y * 0.18 - ref.current.rotation.x) * k;
   });
   return <group ref={ref}>{children}</group>;
+}
+
+/** Eases the logo toward its resting face after a drag or flip (src/lib/logoSpin.ts). */
+function SpinDriver({ animate }: { animate: boolean }) {
+  useFrame((_, dt) => {
+    if (logoSpin.dragging) return;
+    if (!animate) {
+      logoSpin.angle = logoSpin.target;
+      return;
+    }
+    const diff = logoSpin.target - logoSpin.angle;
+    logoSpin.angle = Math.abs(diff) < 1e-4 ? logoSpin.target : logoSpin.angle + diff * damp(6.5, dt);
+  });
+  return null;
 }
 
 export interface CompanyStageProps {
@@ -527,6 +552,7 @@ export default function CompanyStage({ active, lang, reducedMotion, dark = false
             <CompanyScene key={c.id} company={c} index={i} lang={lang} animate={animate} lowPower={lowPower} dark={dark} />
           ))}
         </TiltRig>
+        <SpinDriver animate={animate} />
         <ReadySignal onReady={onReady} />
       </Suspense>
     </Canvas>

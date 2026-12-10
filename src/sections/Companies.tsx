@@ -12,6 +12,7 @@ import { ScrollTrigger, useGSAP } from '../lib/gsap';
 import { opticalHeight } from '../lib/assets';
 import { hasWebGL, useMediaQuery, useReducedMotion } from '../lib/media';
 import { needsGyroPermission, requestGyroPermission, startTiltTracking, tilt } from '../lib/motion';
+import { flipLogo, logoShowsBack, logoSpin, releaseLogo, resetLogo } from '../lib/logoSpin';
 import { showcaseState } from '../lib/showcaseState';
 import { getLenis, scrollToTarget } from '../lib/smoothScroll';
 import { useIsDark } from '../lib/theme';
@@ -39,11 +40,14 @@ function SceneBackdrop({ company, visible }: { company: Company; visible: boolea
 
 /** DOM logo with cursor / gyroscope tilt and parallax depth (mobile, reduced-motion & pre-3D fallback). */
 function TiltLogo({ company, size = 120 }: { company: Company; size?: number }) {
-  const { l } = useLang();
+  const { t, l } = useLang();
   const reduced = useReducedMotion();
-  const wrap = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLButtonElement>(null);
   const logo = useRef<HTMLDivElement>(null);
   const glow = useRef<HTMLDivElement>(null);
+  const [flipped, setFlipped] = useState(false);
+  const flipTarget = useRef(0);
+  const onDark = company.id === 'labayak';
 
   useEffect(() => {
     if (reduced) return;
@@ -52,6 +56,7 @@ function TiltLogo({ company, size = 120 }: { company: Company; size?: number }) 
     let visible = false;
     let rx = 0;
     let ry = 0;
+    let fa = 0;
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       if (visible) raf = requestAnimationFrame(tick);
@@ -60,8 +65,9 @@ function TiltLogo({ company, size = 120 }: { company: Company; size?: number }) 
       if (!visible) return;
       rx += (-tilt.y * 14 - rx) * 0.08;
       ry += (tilt.x * 18 - ry) * 0.08;
-      const t = performance.now() / 1000;
-      if (logo.current) logo.current.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(40px) translateY(${Math.sin(t * 1.2) * 6}px)`;
+      fa += (flipTarget.current - fa) * 0.12;
+      const now = performance.now() / 1000;
+      if (logo.current) logo.current.style.transform = `rotateX(${rx}deg) rotateY(${ry + fa}deg) translateZ(40px) translateY(${Math.sin(now * 1.2) * 6}px)`;
       if (glow.current) glow.current.style.transform = `translate(${ry * -1.2}px, ${rx * 1.2}px) translateZ(-60px)`;
       raf = requestAnimationFrame(tick);
     };
@@ -72,13 +78,126 @@ function TiltLogo({ company, size = 120 }: { company: Company; size?: number }) 
     };
   }, [reduced]);
 
+  const toggle = () => {
+    flipTarget.current += 180;
+    setFlipped((f) => !f);
+  };
+
   return (
-    <div ref={wrap} className="relative grid place-items-center [perspective:900px]" style={{ minHeight: size * 2 }}>
+    <button
+      ref={wrap}
+      type="button"
+      onClick={toggle}
+      aria-pressed={flipped}
+      aria-label={`${t('companies.flip')}: ${l(company.name)}`}
+      className="group relative grid w-full cursor-pointer place-items-center rounded-3xl outline-none [perspective:900px] focus-visible:ring-2 focus-visible:ring-brand-gold"
+      style={{ minHeight: size * 2 }}
+    >
       <div ref={glow} aria-hidden="true" className="absolute h-3/4 w-3/4 rounded-full blur-3xl" style={{ background: `radial-gradient(circle, ${company.color}55, transparent 70%)` }} />
-      <div ref={logo} className="relative [transform-style:preserve-3d]">
-        <Logo src={company.logo} name={l(company.name)} height={size} color={company.color} tone={company.id === 'labayak' ? 'light' : 'auto'} className="max-w-[80vw]" />
+      <div ref={logo} className="relative [transform-style:preserve-3d]" style={reduced ? { transform: `rotateY(${flipped ? 180 : 0}deg)` } : undefined}>
+        <div className="[backface-visibility:hidden]">
+          <Logo src={company.logo} name={l(company.name)} height={size} color={company.color} tone={onDark ? 'light' : 'auto'} className="max-w-[80vw]" />
+        </div>
+        {/* Flip side: name and tagline */}
+        <div
+          aria-hidden="true"
+          className="absolute left-1/2 top-1/2 w-[min(78vw,300px)] text-center [backface-visibility:hidden]"
+          style={{ transform: 'translate(-50%, -50%) rotateY(180deg)' }}
+        >
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] [:root[lang=ar]_&]:tracking-normal" style={{ color: onDark ? company.color : undefined }}>
+            <span className={onDark ? '' : 'text-accent-ink'}>{l(company.eyebrow)}</span>
+          </p>
+          <p className={`mt-2 font-display text-2xl font-extrabold leading-tight ${onDark ? 'text-white' : 'text-ink'}`}>{l(company.name)}</p>
+          <span aria-hidden="true" className="mx-auto mt-3 block h-1 w-10 rounded-full" style={{ background: company.color }} />
+          {company.tagline && <p className={`mt-3 text-sm italic ${onDark ? 'text-white/80' : 'text-muted'}`}>{l(company.tagline)}</p>}
+        </div>
       </div>
-    </div>
+      <span className={`pointer-events-none absolute bottom-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100 ${onDark ? 'bg-white/10 text-white' : 'bg-ink/5 text-muted'}`}>
+        <Icon name="flip" size={12} /> {t('companies.flipHintTouch')}
+      </span>
+    </button>
+  );
+}
+
+/** Drag the 3D logo to spin it, click (or the button) to flip it to its name side. */
+function StageControls({ active, companyName, onDark }: { active: number; companyName: string; onDark: boolean }) {
+  const { t } = useLang();
+  const [used, setUsed] = useState(false);
+  const [back, setBack] = useState(false);
+  const drag = useRef({ id: -1, x: 0, startX: 0, last: 0, moved: false });
+
+  useEffect(() => {
+    resetLogo();
+    setBack(false);
+  }, [active]);
+
+  const done = () => {
+    setUsed(true);
+    setBack(logoShowsBack());
+  };
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, x: e.clientX, startX: e.clientX, last: performance.now(), moved: false };
+    logoSpin.dragging = true;
+    logoSpin.vel = 0;
+  };
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (d.id !== e.pointerId) return;
+    const now = performance.now();
+    const step = (e.clientX - d.x) * 0.011;
+    d.x = e.clientX;
+    if (Math.abs(e.clientX - d.startX) > 6) d.moved = true;
+    logoSpin.angle += step;
+    logoSpin.vel = logoSpin.vel * 0.6 + (step / (Math.max(8, now - d.last) / 1000)) * 0.4;
+    d.last = now;
+  };
+  const onEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (d.id !== e.pointerId) return;
+    d.id = -1;
+    if (!d.moved && e.type === 'pointerup') {
+      logoSpin.dragging = false;
+      flipLogo();
+    } else {
+      if (performance.now() - d.last > 90) logoSpin.vel = 0; // held still before letting go
+      releaseLogo();
+    }
+    done();
+  };
+
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-10 cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onEnd}
+        onPointerCancel={onEnd}
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex items-center justify-center gap-3">
+        <span
+          aria-hidden="true"
+          className={`rounded-full px-3.5 py-1.5 text-xs font-medium backdrop-blur transition-opacity duration-500 ${used ? 'opacity-0' : 'opacity-100'} ${onDark ? 'bg-white/10 text-white' : 'bg-ink/75 text-white'}`}
+        >
+          {t('companies.flipHint')}
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            flipLogo();
+            done();
+          }}
+          aria-pressed={back}
+          aria-label={`${t('companies.flip')}: ${companyName}`}
+          className={`pointer-events-auto grid h-10 w-10 place-items-center rounded-full border backdrop-blur transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold ${onDark ? 'border-white/20 bg-white/10 text-white hover:bg-white/20' : 'border-ink/10 bg-ink/75 text-white hover:bg-ink'}`}
+        >
+          <Icon name="flip" size={18} />
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -201,6 +320,7 @@ function PinnedShowcase() {
                 </Suspense>
               </div>
             )}
+            {stageReady && webgl && <StageControls active={active} companyName={l(company.name)} onDark={company.id === 'labayak' || isDark} />}
             <p className="sr-only">{l(company.name)}</p>
           </div>
         </div>

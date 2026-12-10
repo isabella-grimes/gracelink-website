@@ -1,3 +1,4 @@
+import { assetUrl } from '../lib/assets';
 import { useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
@@ -40,11 +41,11 @@ const control = {
 function useEarthMaterial(quality: 'high' | 'low') {
   const size = quality === 'high' ? '2k' : '1k';
   const [day, bump, specular, night, clouds] = useTexture([
-    `/assets/textures/earth-day-${size}.webp`,
-    `/assets/textures/earth-bump-${size}.webp`,
-    `/assets/textures/earth-specular-${size}.webp`,
-    `/assets/textures/earth-night-${size}.webp`,
-    `/assets/textures/earth-clouds-${size}.webp`,
+    assetUrl(`textures/earth-day-${size}.webp`),
+    assetUrl(`textures/earth-bump-${size}.webp`),
+    assetUrl(`textures/earth-specular-${size}.webp`),
+    assetUrl(`textures/earth-night-${size}.webp`),
+    assetUrl(`textures/earth-clouds-${size}.webp`),
   ]) as Texture[];
   const { gl } = useThree();
 
