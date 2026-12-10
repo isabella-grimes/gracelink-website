@@ -146,6 +146,7 @@ export const companies: Company[] = [
       { icon: 'monitor', label: { en: 'Web Design', ar: 'تصميم المواقع' } },
       { icon: 'megaphone', label: { en: 'Digital Marketing', ar: 'التسويق الرقمي' } },
       { icon: 'palette', label: { en: 'Brand Identity', ar: 'الهوية التجارية' } },
+      { icon: 'bank', label: { en: 'Financial & Accounting Solutions', ar: 'الحلول المالية والمحاسبية' } },
     ],
     serviceGroups: [
       {
@@ -186,6 +187,16 @@ export const companies: Company[] = [
           { en: 'Brand guidelines', ar: 'دليل الهوية' },
           { en: 'Visual identity systems', ar: 'أنظمة الهوية البصرية' },
           { en: 'Rebranding', ar: 'إعادة بناء العلامة' },
+        ],
+      },
+      {
+        icon: 'bank',
+        title: { en: 'Financial & Accounting Solutions', ar: 'الحلول المالية والمحاسبية' },
+        items: [
+          { en: 'Bookkeeping & accounting', ar: 'مسك الدفاتر والمحاسبة' },
+          { en: 'VAT & Zakat filing', ar: 'إقرارات ضريبة القيمة المضافة والزكاة' },
+          { en: 'Financial reports', ar: 'التقارير المالية' },
+          { en: 'Accounting software setup', ar: 'إعداد الأنظمة المحاسبية' },
         ],
       },
     ],

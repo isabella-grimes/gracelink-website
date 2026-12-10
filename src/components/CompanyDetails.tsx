@@ -38,7 +38,7 @@ export function CompanyDetails({ company: c, variant = 'full', headingId, showLo
       variants={{ hidden: {}, show: { transition: { staggerChildren: reduced ? 0 : 0.06 } } }}
       initial={reduced ? false : 'hidden'}
       animate="show"
-      className="flex flex-col gap-5"
+      className={`flex flex-col gap-5 ${compact ? '[@media(max-height:780px)]:gap-3' : ''}`}
     >
       {showLogo && (
         <motion.div variants={item} className="mb-1">
@@ -59,7 +59,7 @@ export function CompanyDetails({ company: c, variant = 'full', headingId, showLo
       {c.stats && (
         <motion.dl variants={item} className="grid grid-cols-3 gap-3">
           {c.stats.map((s) => (
-            <div key={s.value} className={`flex flex-col rounded-2xl border p-3 ${chip}`}>
+            <div key={s.value} className={`flex flex-col rounded-2xl border p-3 ${compact ? '[@media(max-height:780px)]:py-2' : ''} ${chip}`}>
               <dt className={`order-2 text-xs leading-snug ${muted}`}>{l(s.label)}</dt>
               <dd className="order-1 font-display text-2xl font-extrabold" style={{ color: c.color }} dir="ltr">
                 {s.value}
@@ -72,7 +72,7 @@ export function CompanyDetails({ company: c, variant = 'full', headingId, showLo
       {c.serviceGroups && !compact ? (
         <motion.div variants={item} className="grid gap-4 sm:grid-cols-2">
           {c.serviceGroups.map((g) => (
-            <div key={g.title.en} className={`rounded-2xl border p-4 ${chip}`}>
+            <div key={g.title.en} className={`rounded-2xl border p-4 sm:[&:nth-child(odd):last-child]:col-span-2 ${chip}`}>
               <p className="flex items-center gap-2 font-semibold">
                 {g.icon && <Icon name={g.icon} size={18} style={{ color: c.color }} />} {l(g.title)}
               </p>
@@ -90,7 +90,7 @@ export function CompanyDetails({ company: c, variant = 'full', headingId, showLo
       ) : c.serviceGroups && compact ? (
         <motion.div variants={item} className="grid grid-cols-2 gap-x-6 gap-y-3">
           {c.serviceGroups.map((g) => (
-            <div key={g.title.en}>
+            <div key={g.title.en} className="[&:nth-child(odd):last-child]:col-span-2">
               <p className={`flex items-center gap-2 text-sm font-semibold ${text}`}>
                 {g.icon && <Icon name={g.icon} size={16} style={{ color: c.color }} />} {l(g.title)}
               </p>
