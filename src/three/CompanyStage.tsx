@@ -499,6 +499,8 @@ function TiltRig({ children, animate }: { children: ReactNode; animate: boolean 
 /** Eases the logo toward its resting face after a drag or flip (src/lib/logoSpin.ts). */
 function SpinDriver({ animate }: { animate: boolean }) {
   useFrame((_, dt) => {
+    // Turn toward the mouse while it moves over the stage
+    logoSpin.hoverCur = animate ? logoSpin.hoverCur + (logoSpin.hover - logoSpin.hoverCur) * damp(5, dt) : 0;
     if (logoSpin.dragging) return;
     if (!animate) {
       logoSpin.angle = logoSpin.target;

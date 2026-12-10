@@ -72,7 +72,7 @@ export const site = {
           display: '+966 55 043 0050',
           tel: '+966550430050',
           whatsapp: '966550430050',
-          label: { en: 'GraceLink Digital — web & software development', ar: 'غريس لينك الرقمية — تطوير المواقع والبرمجيات' },
+          label: { en: 'GraceLink Digital — Financial & Accounting Solutions', ar: 'غريس لينك الرقمية — الحلول المالية والمحاسبية' },
           contactType: 'sales',
         },
         {

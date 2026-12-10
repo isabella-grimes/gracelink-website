@@ -4,7 +4,10 @@
  * Angles are radians around the vertical axis; a multiple of π is a resting face
  * (even = front logo, odd = back with the company name).
  */
-export const logoSpin = { angle: 0, target: 0, vel: 0, dragging: false };
+export const logoSpin = { angle: 0, target: 0, vel: 0, dragging: false, hover: 0, hoverCur: 0 };
+
+/** How far (radians) the logo turns to follow the mouse across the stage */
+export const HOVER_TURN = 0.6;
 
 const PI = Math.PI;
 

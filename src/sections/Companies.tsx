@@ -12,7 +12,7 @@ import { ScrollTrigger, useGSAP } from '../lib/gsap';
 import { opticalHeight } from '../lib/assets';
 import { hasWebGL, useMediaQuery, useReducedMotion } from '../lib/media';
 import { needsGyroPermission, requestGyroPermission, startTiltTracking, tilt } from '../lib/motion';
-import { flipLogo, logoShowsBack, logoSpin, releaseLogo, resetLogo } from '../lib/logoSpin';
+import { flipLogo, HOVER_TURN, logoShowsBack, logoSpin, releaseLogo, resetLogo } from '../lib/logoSpin';
 import { showcaseState } from '../lib/showcaseState';
 import { getLenis, scrollToTarget } from '../lib/smoothScroll';
 import { useIsDark } from '../lib/theme';
@@ -113,13 +113,13 @@ function TiltLogo({ company, size = 120 }: { company: Company; size?: number }) 
         </div>
       </div>
       <span className={`pointer-events-none absolute bottom-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium opacity-70 transition-opacity group-hover:opacity-100 ${onDark ? 'bg-white/10 text-white' : 'bg-ink/5 text-muted'}`}>
-        <Icon name="flip" size={12} /> {t('companies.flipHintTouch')}
+        {t('companies.flipHintTouch')}
       </span>
     </button>
   );
 }
 
-/** Drag the 3D logo to spin it, click (or the button) to flip it to its name side. */
+/** The 3D logo follows the mouse; drag to spin it, click to flip it to its name side (keyboard: focus-only button). */
 function StageControls({ active, companyName, onDark }: { active: number; companyName: string; onDark: boolean }) {
   const { t } = useLang();
   const [used, setUsed] = useState(false);
@@ -130,6 +130,12 @@ function StageControls({ active, companyName, onDark }: { active: number; compan
     resetLogo();
     setBack(false);
   }, [active]);
+  useEffect(
+    () => () => {
+      logoSpin.hover = 0;
+    },
+    [],
+  );
 
   const done = () => {
     setUsed(true);
@@ -143,6 +149,10 @@ function StageControls({ active, companyName, onDark }: { active: number; compan
     logoSpin.vel = 0;
   };
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse') {
+      const r = e.currentTarget.getBoundingClientRect();
+      logoSpin.hover = (((e.clientX - r.left) / r.width) * 2 - 1) * HOVER_TURN;
+    }
     const d = drag.current;
     if (d.id !== e.pointerId) return;
     const now = performance.now();
@@ -176,6 +186,7 @@ function StageControls({ active, companyName, onDark }: { active: number; compan
         onPointerMove={onMove}
         onPointerUp={onEnd}
         onPointerCancel={onEnd}
+        onPointerLeave={() => void (logoSpin.hover = 0)}
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex items-center justify-center gap-3">
         <span
@@ -192,9 +203,9 @@ function StageControls({ active, companyName, onDark }: { active: number; compan
           }}
           aria-pressed={back}
           aria-label={`${t('companies.flip')}: ${companyName}`}
-          className={`pointer-events-auto grid h-10 w-10 place-items-center rounded-full border backdrop-blur transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold ${onDark ? 'border-white/20 bg-white/10 text-white hover:bg-white/20' : 'border-ink/10 bg-ink/75 text-white hover:bg-ink'}`}
+          className={`pointer-events-auto sr-only rounded-full border text-xs font-semibold backdrop-blur focus-visible:not-sr-only focus-visible:!px-4 focus-visible:!py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold ${onDark ? 'border-white/20 bg-white/10 text-white' : 'border-ink/10 bg-ink/75 text-white'}`}
         >
-          <Icon name="flip" size={18} />
+          {t('companies.flip')}
         </button>
       </div>
     </>

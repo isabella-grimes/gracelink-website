@@ -249,7 +249,7 @@ export function FloatingLogo({ src, name, color, maxWidth = 2.3, maxHeight = 1.5
     backMaterial.opacity = backTex ? wgt : 0;
     if (group.current) {
       group.current.visible = wgt > 0.01;
-      group.current.rotation.y = spin && back ? logoSpin.angle : 0;
+      group.current.rotation.y = spin && back ? logoSpin.angle + logoSpin.hoverCur : 0;
       group.current.position.y = animate ? Math.sin(clock.elapsedTime * 1.1) * 0.06 : 0;
       group.current.rotation.z = animate ? Math.sin(clock.elapsedTime * 0.7) * 0.015 : 0;
     }

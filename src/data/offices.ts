@@ -30,7 +30,6 @@ export const officeCountries: OfficeCountry[] = [
     offices: 3,
     note: { en: 'Head Office · Jeddah', ar: 'المكتب الرئيسي · جدة' },
     contacts: 'jeddah',
-    contactLimit: 1,
     color: '#1FA33A',
   },
   {
