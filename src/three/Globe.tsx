@@ -2,7 +2,7 @@ import { assetUrl } from '../lib/assets';
 import { useTexture } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Color, Group, Mesh, MeshPhongMaterial, SRGBColorSpace, type PerspectiveCamera, type Texture } from 'three';
+import { Color, Group, Mesh, MeshPhongMaterial, SRGBColorSpace, TextureLoader, type PerspectiveCamera, type Texture } from 'three';
 import { saudiFocus } from '../data/locations';
 import { heroState, markGlobeReady } from '../lib/heroState';
 import { distanceForDiameter, globeLayout, GLOBE_FOV, POSTER_GLOBE_FRACTION } from '../lib/globeLayout';
@@ -38,7 +38,16 @@ const control = {
   lastInteraction: -10,
 };
 
-function useEarthMaterial(quality: 'high' | 'low') {
+/** Sharper maps swapped in once the globe is showing: phones 1K → 2K, desktops 2K → 4K (all five maps). */
+const UPGRADE_SIZE = { low: '2k', high: '4k' } as const;
+
+function canUpgradeTextures(quality: 'high' | 'low', maxTextureSize: number) {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? '')) return false;
+  return maxTextureSize >= (quality === 'high' ? 4096 : 2048);
+}
+
+function useEarthMaterial(quality: 'high' | 'low', poster: boolean) {
   const size = quality === 'high' ? '2k' : '1k';
   const [day, bump, specular, night, clouds] = useTexture([
     assetUrl(`textures/earth-day-${size}.webp`),
@@ -47,9 +56,9 @@ function useEarthMaterial(quality: 'high' | 'low') {
     assetUrl(`textures/earth-night-${size}.webp`),
     assetUrl(`textures/earth-clouds-${size}.webp`),
   ]) as Texture[];
-  const { gl } = useThree();
+  const { gl, invalidate } = useThree();
 
-  return useMemo(() => {
+  const earth = useMemo(() => {
     day.colorSpace = SRGBColorSpace;
     night.colorSpace = SRGBColorSpace;
     const aniso = Math.min(quality === 'high' ? 8 : 2, gl.capabilities.getMaxAnisotropy());
@@ -65,10 +74,12 @@ function useEarthMaterial(quality: 'high' | 'low') {
     });
     // Shared with the cloud layer so the shadows follow the drifting clouds
     const cloudOffset = { value: 0 };
+    const uNight = { value: night };
+    const uClouds = { value: clouds };
     mat.userData.cloudOffset = cloudOffset;
     mat.onBeforeCompile = (shader) => {
-      shader.uniforms.uNight = { value: night };
-      shader.uniforms.uClouds = { value: clouds };
+      shader.uniforms.uNight = uNight;
+      shader.uniforms.uClouds = uClouds;
       shader.uniforms.uCloudOffset = cloudOffset;
       shader.uniforms.uRimCool = { value: new Color('#3d74e6') };
       shader.uniforms.uRimWarm = { value: new Color('#ffb066') };
@@ -116,15 +127,63 @@ function useEarthMaterial(quality: 'high' | 'low') {
       shininess: 4,
       specular: new Color('#222222'),
     });
-    return { material: mat, cloudMaterial, cloudOffset };
+    return { material: mat, cloudMaterial, cloudOffset, uNight, uClouds, aniso };
   }, [day, bump, specular, night, clouds, gl, quality]);
+
+  // Progressive sharpening: load the higher-resolution day, night and cloud maps
+  // when the browser is idle, then swap them in without a visible change of state.
+  useEffect(() => {
+    if (poster || !canUpgradeTextures(quality, gl.capabilities.maxTextureSize)) return;
+    const size = UPGRADE_SIZE[quality];
+    let cancelled = false;
+    let loaded: Texture[] = [];
+    const start = () => {
+      const loader = new TextureLoader();
+      Promise.all(['day', 'night', 'clouds', 'bump', 'specular'].map((n) => loader.loadAsync(assetUrl(`textures/earth-${n}-${size}.webp`))))
+        .then(([hiDay, hiNight, hiClouds, hiBump, hiSpecular]) => {
+          loaded = [hiDay, hiNight, hiClouds, hiBump, hiSpecular];
+          if (cancelled) return loaded.forEach((t) => t.dispose());
+          hiDay.colorSpace = SRGBColorSpace;
+          hiNight.colorSpace = SRGBColorSpace;
+          loaded.forEach((t) => {
+            t.anisotropy = earth.aniso;
+            gl.initTexture(t);
+          });
+          earth.material.map = hiDay;
+          earth.material.bumpMap = hiBump;
+          earth.material.specularMap = hiSpecular;
+          earth.uNight.value = hiNight;
+          earth.uClouds.value = hiClouds;
+          earth.cloudMaterial.alphaMap = hiClouds;
+          invalidate();
+        })
+        .catch(() => {
+          /* keep the base textures */
+        });
+    };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const timer = window.setTimeout(() => (w.requestIdleCallback ? w.requestIdleCallback(start, { timeout: 3000 }) : start()), 1500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      earth.material.map = day;
+      earth.material.bumpMap = bump;
+      earth.material.specularMap = specular;
+      earth.uNight.value = night;
+      earth.uClouds.value = clouds;
+      earth.cloudMaterial.alphaMap = clouds;
+      loaded.forEach((t) => t.dispose());
+    };
+  }, [earth, poster, quality, gl, invalidate, day, night, clouds, bump, specular]);
+
+  return earth;
 }
 
 export function Globe({ quality, reducedMotion, rtl, poster }: GlobeProps) {
   const position = useRef<Group>(null);
   const tiltGroup = useRef<Group>(null);
   const spinGroup = useRef<Group>(null);
-  const { material, cloudMaterial, cloudOffset } = useEarthMaterial(quality);
+  const { material, cloudMaterial, cloudOffset } = useEarthMaterial(quality, !!poster);
   const cloudLayer = useRef<Mesh>(null);
   const { camera, size, gl, invalidate } = useThree();
   const frames = useRef(0);

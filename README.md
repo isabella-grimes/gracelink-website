@@ -94,7 +94,7 @@ Files live in `public/assets/`. **Any image format works under the expected name
 
 **Company logos** (in `logos/`): Labayak comes from labayak.com, and Digital, Delivery ("Logistics Services") and Repairing ("Repair & Maintenance") come from gracelinkdigital.com and glgoc.com. Those sites only had white-text versions, so the navy-text versions for light backgrounds were made from them; the originals are the `-light` files.
 
-**Still needed:** `certificates/iata-certificate.jpg`, a scan of the IATA accreditation certificate (then run `npm run optimize:images`).
+- **IATA certificate:** `certificates/iata-certificate.{jpg,webp,avif}` (Certificate of Accreditation, IATA code 71237832, valid 2026). Replace the JPG with the new year's certificate and run `npm run optimize:images`.
 
 Logos must have real transparency. A PNG or SVG with nothing behind it is ideal. If you only have a JPG with a fake checkerboard, clean it with `python3 scripts/remove-checkerboard.py in.jpg out.png` (add `--mode multi` for multi-colour logos).
 
@@ -112,7 +112,7 @@ These are trademarks of their owners. They are shown to identify services handle
 
 Other generated media:
 
-- `public/assets/textures/earth-*-{2k,1k}.webp`: Earth day, night, bump, specular and cloud maps (NASA Blue Marble and fair-weather clouds, public domain). The 2K set is for desktop and the 1K set for phones.
+- `public/assets/textures/earth-*-{2k,1k}.webp`: Earth day, night, bump, specular and cloud maps (NASA Blue Marble, Black Marble city lights and fair-weather clouds, public domain). Phones start on the 1K set and desktops on 2K; once the globe is showing and the browser is idle, phones swap to 2K and desktops to the `-4k` set (skipped with Data Saver or on 2G).
 - `public/assets/globe-poster.webp` and `public/og-image.jpg`: the static globe (the LCP image shown before the 3D globe loads) and the social share card, which uses the group logo. To regenerate them after changing the globe or the branding, run `npm run build && npx vite preview --port 4173`, then `node scripts/generate-images.mjs` (needs Playwright with Chromium).
 
 ---
@@ -170,7 +170,7 @@ src/
 - Three.js (≈180 KB gzipped) is a separate chunk.
   - **Desktop:** it loads when the browser is idle.
   - **Phones and touch devices:** it loads on the first touch, scroll or key press. The static poster is a pixel-identical render, so the live globe simply fades in.
-- Textures are 2K WebP on desktop and 1K on phones. Phones also get a lower-poly sphere, fewer stars and a lower pixel ratio, and drei's `PerformanceMonitor` lowers resolution further if frames drop.
+- Textures start at 2K WebP on desktop and 1K on phones, then sharpen to 4K / 2K in the background after the globe appears. Phones also get a lower-poly sphere, fewer stars and a lower pixel ratio, and drei's `PerformanceMonitor` lowers resolution further if frames drop.
 - There is no post-processing pipeline: the glow is done in shaders, so there is nothing heavy to switch off on mobile.
 - Rendering pauses when a 3D scene is off-screen or the tab is hidden.
 - Below-the-fold sections load as their own chunk.
