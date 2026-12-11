@@ -10,7 +10,7 @@ export const seo = {
     locale: 'en_US',
     title: 'GraceLink Group — The Name You Can Trust | Travel, Umrah, Digital, Logistics & Maintenance in Jeddah',
     description:
-      'GraceLink Group: 15 years of trusted service from Jeddah. Travel & tourism, Labayak Umrah services, GraceLink Digital, IATA-accredited air cargo with GraceLink Logistics, and GraceLink Repair & Maintenance — one group, every service.',
+      'GraceLink Group: 15 years of trusted service from Jeddah. IATA-accredited travel & tourism, Labayak Umrah services, GraceLink Digital, IATA-accredited air cargo with GraceLink Logistics, and GraceLink Repair & Maintenance — one group, every service.',
   },
   ar: {
     path: '/ar/',
@@ -19,7 +19,7 @@ export const seo = {
     locale: 'ar_SA',
     title: 'مجموعة غريس لينك — الاسم الذي تثق به | سفر وعمرة وخدمات رقمية ولوجستية وصيانة في جدة',
     description:
-      'مجموعة غريس لينك: 15 عامًا من الخدمة الموثوقة من جدة. سفر وسياحة، خدمات العمرة من لبّيك، غريس لينك الرقمية، شحن جوي معتمد من IATA مع غريس لينك للخدمات اللوجستية، والإصلاح والصيانة — مجموعة واحدة لكل خدماتك.',
+      'مجموعة غريس لينك: 15 عامًا من الخدمة الموثوقة من جدة. سفر وسياحة معتمدة من IATA، خدمات العمرة من لبّيك، غريس لينك الرقمية، شحن جوي معتمد من IATA مع غريس لينك للخدمات اللوجستية، والإصلاح والصيانة — مجموعة واحدة لكل خدماتك.',
   },
 } as const;
 
@@ -32,6 +32,22 @@ export const ogImage = `${site.url}/og-image.jpg`;
  * @param resolveAsset maps a path under /assets/ to the file that really exists
  *        (any format), or null — so JSON-LD never points at a missing logo.
  */
+/** IATA accreditation (code + credential) for the company that holds it, if any. */
+function iataCredential(companyId: string) {
+  const a = site.iata.find((x) => x.companyId === companyId);
+  if (!a) return {};
+  return {
+    identifier: { '@type': 'PropertyValue', propertyID: 'IATA', value: a.code },
+    hasCredential: {
+      '@type': 'EducationalOccupationalCredential',
+      credentialCategory: `IATA ${a.type.en}`,
+      identifier: a.code,
+      name: `IATA ${a.type.en} ${a.code} — ${site.iataHolder.en}`,
+      recognizedBy: { '@type': 'Organization', name: 'International Air Transport Association (IATA)' },
+    },
+  };
+}
+
 export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | null = (rel) => rel) {
   const assetUrl = (rel: string) => {
     const found = resolveAsset(rel);
@@ -76,23 +92,10 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
         priceRange: '$$',
         openingHoursSpecification,
         image: `${site.url}/og-image.jpg`,
+        ...iataCredential(c.id),
       };
     }
-    if (c.id === 'delivery' && !isPlaceholder(site.iataNumber)) {
-      // IATA Accredited Cargo Agent certificate (issued to Gracelink Company LTD, Jeddah)
-      return {
-        ...base,
-        identifier: { '@type': 'PropertyValue', propertyID: 'IATA', value: site.iataNumber },
-        hasCredential: {
-          '@type': 'EducationalOccupationalCredential',
-          credentialCategory: 'IATA Accredited Cargo Agent',
-          identifier: site.iataNumber,
-          name: `IATA Accredited Cargo Agent ${site.iataNumber} — ${site.iataLicensee.en}`,
-          recognizedBy: { '@type': 'Organization', name: 'International Air Transport Association (IATA)' },
-        },
-      };
-    }
-    return base;
+    return { ...base, ...iataCredential(c.id) };
   });
 
   return {

@@ -31,7 +31,7 @@ export interface Company {
   color: string;
   /** Secondary accent colour */
   accent: string;
-  /** Small label above the name (e.g. "Flagship · Since 2010") */
+  /** Small label above the name (e.g. "Flagship · IATA Accredited Travel Agent") */
   eyebrow: L;
   /** One-line pitch */
   pitch: L;
@@ -68,13 +68,13 @@ export const companies: Company[] = [
     logo: 'logos/gracelink-travel.svg',
     color: '#1E5BD8',
     accent: '#D4A017',
-    eyebrow: { en: 'Flagship · Since 2010', ar: 'الشركة الرائدة · منذ 2010' },
+    eyebrow: { en: 'Flagship · IATA Accredited Travel Agent', ar: 'الشركة الرائدة · وكيل سفر معتمد من IATA' },
     pitch: {
       en: 'Tickets, hotels, Umrah, visas and government e-services — handled end-to-end by one trusted office in Jeddah.',
       ar: 'تذاكر وفنادق وعمرة وتأشيرات وخدمات حكومية إلكترونية — ننجزها لك بالكامل من مكتب واحد موثوق في جدة.',
     },
     services: [
-      { icon: 'plane', label: { en: 'Flight ticketing', ar: 'إصدار تذاكر الطيران' } },
+      { icon: 'plane', label: { en: 'Flight ticketing (IATA)', ar: 'إصدار تذاكر الطيران (IATA)' } },
       { icon: 'hotel', label: { en: 'Hotel booking', ar: 'حجوزات الفنادق' } },
       { icon: 'kaaba', label: { en: 'Umrah & tourism packages', ar: 'باقات العمرة والسياحة' } },
       { icon: 'passport', label: { en: 'Visa services', ar: 'خدمات التأشيرات' } },

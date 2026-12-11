@@ -36,12 +36,12 @@
     "eyebrow": "About the Group",
     "title": "Fifteen years of being the name people trust",
     "p1": "GraceLink Group began in 2010 as a single travel and government-services office in Jeddah — a place where families, workers and businesses could get tickets issued, visas processed and official paperwork done by people who knew them by name.",
-    "p2": "That reputation grew into a group. Today GraceLink is a travel & tourism agency, an Umrah brand serving pilgrims from across the world, a digital agency growing Saudi brands, an IATA-accredited air cargo and logistics company, and a repair & maintenance company — five companies held together by one promise.",
+    "p2": "That reputation grew into a group. Today GraceLink is an IATA-accredited travel agency, an Umrah brand serving pilgrims from across the world, a digital agency growing Saudi brands, an IATA-accredited air cargo and logistics company, and a repair & maintenance company — five companies held together by one promise.",
     "counters": {
       "years": "Years of service",
       "companies": "Companies",
       "clients": "Happy clients",
-      "iata": "Accredited cargo agent"
+      "iata": "Travel & cargo agent"
     },
     "timelineTitle": "Our journey",
     "timelineHint": "Keep scrolling to travel through the years",
@@ -71,25 +71,24 @@
   },
   "iata": {
     "eyebrow": "Certification",
-    "title": "IATA Accredited Cargo Agent",
-    "text": "GraceLink Logistics, operated by Gracelink Company LTD, is an IATA Accredited Cargo Agent. It meets the professional standards of the International Air Transport Association to promote, sell and handle international air cargo.",
+    "title": "IATA Accredited Travel & Cargo Agent",
+    "text": "Gracelink Company LTD holds two accreditations from the International Air Transport Association (IATA): Accredited Travel Agent for air passenger travel through GraceLink Travel & Tourism, and Accredited Cargo Agent for air cargo through GraceLink Logistics.",
     "codeLabel": "IATA Code",
-    "accreditedAgent": "IATA Accredited Cargo Agent",
-    "scopeLabel": "Accreditation for",
-    "scope": "GraceLink Logistics · International air cargo",
-    "licenseeLabel": "Accredited company",
+    "holderLabel": "Accredited company",
+    "valid": "valid {{year}}",
+    "tabsLabel": "IATA certificates",
+    "tabTravel": "Travel Agent",
+    "tabCargo": "Cargo Agent",
     "verified": "Verified",
     "view": "View certificate",
-    "certificateAlt": "IATA Certificate of Accreditation for Gracelink Company LTD, Jeddah, Saudi Arabia — IATA Code 71237832",
-    "certificatePending": "Certificate scan coming soon",
     "lightboxLabel": "IATA certificate, full screen",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "close": "Close",
     "points": [
+      "Accredited to promote and sell international air passenger transportation",
       "Accredited to promote, sell and handle international air cargo",
-      "Meets IATA's professional standards for cargo agents",
-      "Accreditation status verifiable online at checkacode.com"
+      "Both certificates valid for 2026 — verifiable online at checkacode.com"
     ]
   },
   "partners": {
@@ -108,7 +107,7 @@
       },
       "iata": {
         "title": "IATA Accredited",
-        "text": "GraceLink Logistics is an IATA Accredited Cargo Agent, handling air cargo to international standards."
+        "text": "IATA-accredited for both air travel and air cargo — your tickets and shipments handled to international standards."
       },
       "oneGroup": {
         "title": "One Group, Every Service",
@@ -155,10 +154,11 @@
     "contact": "Contact",
     "cr": "CR No.",
     "vat": "VAT No.",
-    "iata": "IATA Code",
     "rights": "© 2026 GraceLink Group. All rights reserved.",
     "social": "Follow us",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "iataTravel": "IATA Travel",
+    "iataCargo": "IATA Cargo"
   },
   "common": {
     "whatsappFab": "Chat with GraceLink on WhatsApp",

@@ -97,9 +97,11 @@ export function Footer() {
             <span>
               {t('footer.vat')}: <Ph value={site.vatNumber} />
             </span>
-            <span>
-              {t('footer.iata')}: <Ph value={site.iataNumber} />
-            </span>
+            {site.iata.map((a) => (
+              <span key={a.id}>
+                {t(a.id === 'travel' ? 'footer.iataTravel' : 'footer.iataCargo')}: <span dir="ltr">{a.code}</span>
+              </span>
+            ))}
           </p>
           <button type="button" onClick={() => scrollToTarget(0)} className="inline-flex items-center gap-2 self-start rounded-full border border-white/15 px-4 py-2 hover:border-brand-gold hover:text-brand-gold md:self-auto">
             <Icon name="arrow" size={16} className="-rotate-90" /> {t('footer.backToTop')}

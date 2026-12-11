@@ -94,7 +94,7 @@ Files live in `public/assets/`. **Any image format works under the expected name
 
 **Company logos** (in `logos/`): Labayak comes from labayak.com, and Digital, Delivery ("Logistics Services") and Repairing ("Repair & Maintenance") come from gracelinkdigital.com and glgoc.com. Those sites only had white-text versions, so the navy-text versions for light backgrounds were made from them; the originals are the `-light` files.
 
-- **IATA certificate:** `certificates/iata-certificate.{jpg,webp,avif}` (Certificate of Accreditation, IATA code 71237832, valid 2026). Replace the JPG with the new year's certificate and run `npm run optimize:images`.
+- **IATA certificates:** `certificates/iata-travel-certificate.*` (Accredited Travel Agent, IATA code 27301811, GoStandard → GraceLink Travel & Tourism) and `certificates/iata-cargo-certificate.*` (Accredited Cargo Agent, IATA code 71237832 → GraceLink Logistics), both valid 2026. Each year, replace the JPGs, run `npm run optimize:images`, and update `validity` in `src/data/site.ts` → `iata`.
 
 Logos must have real transparency. A PNG or SVG with nothing behind it is ideal. If you only have a JPG with a fake checkerboard, clean it with `python3 scripts/remove-checkerboard.py in.jpg out.png` (add `--mode multi` for multi-colour logos).
 

@@ -145,9 +145,36 @@ export const site = {
     ar: 'العربية · الإنجليزية · الأردية · الهندية',
   } as L,
 
-  /** IATA Accredited Cargo Agent (GraceLink Logistics): IATA code and the company named on the certificate. */
-  iataNumber: '71237832',
-  iataLicensee: { en: 'Gracelink Company LTD', ar: 'شركة غريس لينك المحدودة' } as L,
+  /**
+   * IATA accreditations held by Gracelink Company LTD (Jeddah). Each certificate
+   * lives in public/assets/certificates/ (.jpg + .webp + .avif). Update the scans
+   * and `validity` every year.
+   */
+  iataHolder: { en: 'Gracelink Company LTD', ar: 'شركة غريس لينك المحدودة' } as L,
+  iata: [
+    {
+      id: 'travel',
+      companyId: 'travel',
+      code: '27301811',
+      type: { en: 'Accredited Travel Agent', ar: 'وكيل سفر معتمد' } as L,
+      model: { en: 'GoStandard', ar: 'GoStandard' } as L,
+      scope: { en: 'International air passenger transportation', ar: 'النقل الجوي الدولي للركاب' } as L,
+      company: { en: 'GraceLink Travel & Tourism', ar: 'غريس لينك للسفر والسياحة' } as L,
+      certificate: 'certificates/iata-travel-certificate.jpg',
+      validity: '2026',
+    },
+    {
+      id: 'cargo',
+      companyId: 'delivery',
+      code: '71237832',
+      type: { en: 'Accredited Cargo Agent', ar: 'وكيل شحن جوي معتمد' } as L,
+      model: null as L | null,
+      scope: { en: 'International air cargo transportation', ar: 'الشحن الجوي الدولي' } as L,
+      company: { en: 'GraceLink Logistics', ar: 'غريس لينك للخدمات اللوجستية' } as L,
+      certificate: 'certificates/iata-cargo-certificate.jpg',
+      validity: '2026',
+    },
+  ],
   crNumber: '7051405004',
   vatNumber: '314175520900003',
 

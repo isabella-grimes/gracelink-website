@@ -1,31 +1,37 @@
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useState, type PointerEvent } from 'react';
+import { site } from '../data/site';
 import { useLang } from '../i18n';
 import { firstAsset, rasterCandidates } from '../lib/assets';
 import { useFinePointer, useReducedMotion } from '../lib/media';
 import { Icon } from './Icon';
 import { Lightbox } from './Lightbox';
 import { Logo } from './Logo';
-import { site } from '../data/site';
 
-const CERT = 'certificates/iata-certificate.jpg';
+export type Accreditation = (typeof site.iata)[number];
 
-const certificateMeta = () => firstAsset(...rasterCandidates(CERT));
+const certificateMeta = (a: Accreditation) => firstAsset(...rasterCandidates(a.certificate));
 
-function CertificateImage({ large = false }: { large?: boolean }) {
-  const { t, l } = useLang();
-  const meta = certificateMeta();
+function certificateAlt(a: Accreditation, lang: 'en' | 'ar') {
+  return lang === 'ar'
+    ? `شهادة اعتماد IATA (${a.type.ar}) لشركة غريس لينك المحدودة، جدة — رمز IATA \u200f${a.code}، صالحة لعام ${a.validity}`
+    : `IATA Certificate of Accreditation (${a.type.en}) for Gracelink Company LTD, Jeddah — IATA code ${a.code}, valid ${a.validity}`;
+}
+
+function CertificateImage({ a, large = false }: { a: Accreditation; large?: boolean }) {
+  const { t, l, lang } = useLang();
+  const meta = certificateMeta(a);
   const [failed, setFailed] = useState(false);
   if (!meta || failed) {
-    // No scan yet: show the verified license details instead of an empty frame.
+    // No scan: show the accreditation details instead of an empty frame.
     return (
       <div className="flex aspect-[1.414/1] w-full flex-col items-center justify-center gap-3 bg-[linear-gradient(135deg,#fbf7ea,#f1e7c8)] p-6 text-center text-brand-navy sm:gap-4 sm:p-8">
         <Logo src="certificates/iata-logo.svg" name="IATA" height={large ? 72 : 52} tone="dark" color="#1B2A6B" />
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">{t('iata.accreditedAgent')}</p>
-        <p className="font-display text-lg font-bold sm:text-xl">{l(site.iataLicensee)}</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">IATA {l(a.type)}</p>
+        <p className="font-display text-lg font-bold sm:text-xl">{l(site.iataHolder)}</p>
         <div className="h-px w-24 bg-[#b8860b]/60" />
         <p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-70">{t('iata.codeLabel')}</p>
-        <p dir="ltr" className="font-display text-2xl font-extrabold tabular-nums tracking-[0.12em] sm:text-3xl">{site.iataNumber}</p>
+        <p dir="ltr" className="font-display text-2xl font-extrabold tabular-nums tracking-[0.12em] sm:text-3xl">{a.code}</p>
       </div>
     );
   }
@@ -34,7 +40,7 @@ function CertificateImage({ large = false }: { large?: boolean }) {
       src={meta.url}
       width={meta.width}
       height={meta.height}
-      alt={t('iata.certificateAlt')}
+      alt={certificateAlt(a, lang)}
       loading={large ? 'eager' : 'lazy'}
       decoding="async"
       onError={() => setFailed(true)}
@@ -44,9 +50,9 @@ function CertificateImage({ large = false }: { large?: boolean }) {
   );
 }
 
-/** IATA certificate in a gilded frame that tilts with the cursor; opens a zoomable lightbox. */
-export function CertificateFrame() {
-  const { t } = useLang();
+/** An IATA certificate in a gilded frame that tilts with the cursor; opens a zoomable lightbox. */
+export function CertificateFrame({ a }: { a: Accreditation }) {
+  const { t, l } = useLang();
   const [open, setOpen] = useState(false);
   const fine = useFinePointer();
   const reduced = useReducedMotion();
@@ -56,7 +62,7 @@ export function CertificateFrame() {
   const ry = useSpring(useTransform(px, [0, 1], [-12, 12]), { stiffness: 160, damping: 18 });
   const glare = useTransform([px, py], ([x, y]: number[]) => `radial-gradient(600px circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,.35), transparent 40%)`);
   const tiltOn = fine && !reduced;
-  const hasScan = !!certificateMeta();
+  const hasScan = !!certificateMeta(a);
 
   const onMove = (e: PointerEvent<HTMLButtonElement>) => {
     if (!tiltOn) return;
@@ -76,27 +82,31 @@ export function CertificateFrame() {
             px.set(0.5);
             py.set(0.5);
           }}
-          aria-label={hasScan ? t('iata.view') : `${t('iata.codeLabel')} ${site.iataNumber}`}
+          aria-label={hasScan ? `${t('iata.view')}: IATA ${l(a.type)} ${a.code}` : `IATA ${l(a.type)} ${a.code}`}
           aria-haspopup={hasScan ? 'dialog' : undefined}
           style={tiltOn ? { rotateX: rx, rotateY: ry } : undefined}
-          className={`group relative block w-full rounded-[22px] bg-[linear-gradient(135deg,#8a6508,#f3d27a_25%,#b8860b_50%,#f7e09a_75%,#8a6508)] p-[10px] text-start shadow-[0_30px_80px_-20px_rgba(11,20,56,.55)] ${hasScan ? "" : "cursor-default"}`}
+          className={`group relative block w-full rounded-[22px] bg-[linear-gradient(135deg,#8a6508,#f3d27a_25%,#b8860b_50%,#f7e09a_75%,#8a6508)] p-[10px] text-start shadow-[0_30px_80px_-20px_rgba(11,20,56,.55)] ${hasScan ? '' : 'cursor-default'}`}
         >
           <div className="relative rounded-[14px] bg-[#0b1438] p-2 sm:p-3">
             <div className="overflow-hidden rounded-[10px] ring-1 ring-black/10">
-              <CertificateImage />
+              <CertificateImage a={a} />
             </div>
           </div>
           {tiltOn && <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[22px] mix-blend-overlay" style={{ background: glare }} />}
-          {hasScan && <span className="absolute bottom-4 end-4 inline-flex items-center gap-2 rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white opacity-90 shadow-lg backdrop-blur transition-opacity group-hover:opacity-100" style={undefined}>
-            <Icon name="zoom-in" size={16} /> {t('iata.view')}
-          </span>}
+          {hasScan && (
+            <span className="absolute bottom-4 end-4 inline-flex items-center gap-2 rounded-full bg-brand-navy/90 px-4 py-2 text-sm font-semibold text-white opacity-90 shadow-lg backdrop-blur transition-opacity group-hover:opacity-100">
+              <Icon name="zoom-in" size={16} /> {t('iata.view')}
+            </span>
+          )}
         </motion.button>
       </div>
-      {hasScan && <Lightbox open={open} onClose={() => setOpen(false)} label={t('iata.lightboxLabel')}>
-        <div className="w-full max-w-4xl">
-          <CertificateImage large />
-        </div>
-      </Lightbox>}
+      {hasScan && (
+        <Lightbox open={open} onClose={() => setOpen(false)} label={`${t('iata.lightboxLabel')} — ${l(a.type)}`}>
+          <div className="w-full max-w-4xl">
+            <CertificateImage a={a} large />
+          </div>
+        </Lightbox>
+      )}
     </>
   );
 }

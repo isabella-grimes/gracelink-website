@@ -56,10 +56,10 @@ export const milestones: Milestone[] = [
     id: 'iata',
     stage: 4,
     year: '2013',
-    title: { en: 'IATA cargo accreditation', ar: 'اعتماد IATA للشحن الجوي' },
+    title: { en: 'IATA accreditations', ar: 'اعتمادات IATA' },
     text: {
-      en: 'GraceLink Logistics became an IATA Accredited Cargo Agent, selling and handling international air cargo.',
-      ar: 'أصبحت غريس لينك للخدمات اللوجستية وكيل شحن جوي معتمدًا من IATA، لبيع ومناولة الشحن الجوي الدولي.',
+      en: 'Accredited by IATA as a Travel Agent for air tickets and as a Cargo Agent for international air cargo.',
+      ar: 'اعتماد IATA وكيلَ سفر لتذاكر الطيران ووكيلَ شحن للشحن الجوي الدولي.',
     },
     icon: 'award',
   },
