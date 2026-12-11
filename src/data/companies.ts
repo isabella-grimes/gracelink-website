@@ -31,7 +31,7 @@ export interface Company {
   color: string;
   /** Secondary accent colour */
   accent: string;
-  /** Small label above the name (e.g. "Flagship · IATA Accredited") */
+  /** Small label above the name (e.g. "Flagship · Since 2010") */
   eyebrow: L;
   /** One-line pitch */
   pitch: L;
@@ -68,13 +68,13 @@ export const companies: Company[] = [
     logo: 'logos/gracelink-travel.svg',
     color: '#1E5BD8',
     accent: '#D4A017',
-    eyebrow: { en: 'Flagship · IATA Accredited', ar: 'الشركة الرائدة · معتمدة من IATA' },
+    eyebrow: { en: 'Flagship · Since 2010', ar: 'الشركة الرائدة · منذ 2010' },
     pitch: {
       en: 'Tickets, hotels, Umrah, visas and government e-services — handled end-to-end by one trusted office in Jeddah.',
       ar: 'تذاكر وفنادق وعمرة وتأشيرات وخدمات حكومية إلكترونية — ننجزها لك بالكامل من مكتب واحد موثوق في جدة.',
     },
     services: [
-      { icon: 'plane', label: { en: 'Flight ticketing (IATA)', ar: 'إصدار تذاكر الطيران (IATA)' } },
+      { icon: 'plane', label: { en: 'Flight ticketing', ar: 'إصدار تذاكر الطيران' } },
       { icon: 'hotel', label: { en: 'Hotel booking', ar: 'حجوزات الفنادق' } },
       { icon: 'kaaba', label: { en: 'Umrah & tourism packages', ar: 'باقات العمرة والسياحة' } },
       { icon: 'passport', label: { en: 'Visa services', ar: 'خدمات التأشيرات' } },
@@ -216,14 +216,15 @@ export const companies: Company[] = [
     logo: 'logos/gracelink-delivery.svg',
     color: '#2B9FD9',
     accent: '#1B2A6B',
-    eyebrow: { en: 'Logistics Services', ar: 'الخدمات اللوجستية' },
+    eyebrow: { en: 'Logistics · IATA Accredited Cargo Agent', ar: 'خدمات لوجستية · وكيل شحن جوي معتمد من IATA' },
     pitch: {
-      en: 'Storage, shipping and distribution with reliable end-to-end solutions — plus fast courier and document delivery across Jeddah.',
-      ar: 'حلول متكاملة وموثوقة للتخزين والشحن والتوزيع — إلى جانب التوصيل السريع للطرود والمستندات في جدة.',
+      en: 'IATA-accredited air cargo, plus storage, freight and distribution with reliable end-to-end solutions — and fast courier and document delivery across Jeddah.',
+      ar: 'شحن جوي معتمد من IATA، إلى جانب حلول متكاملة وموثوقة للتخزين والشحن والتوزيع — والتوصيل السريع للطرود والمستندات في جدة.',
     },
     services: [
+      { icon: 'plane', label: { en: 'IATA-accredited air cargo', ar: 'شحن جوي معتمد من IATA' } },
       { icon: 'box', label: { en: 'Storage & warehousing', ar: 'التخزين والمستودعات' } },
-      { icon: 'plane', label: { en: 'Shipping & freight', ar: 'الشحن البري والبحري والجوي' } },
+      { icon: 'globe', label: { en: 'Sea & land freight', ar: 'الشحن البحري والبري' } },
       { icon: 'truck', label: { en: 'Distribution', ar: 'التوزيع' } },
       { icon: 'document', label: { en: 'Courier & document delivery', ar: 'توصيل الطرود والمستندات' } },
       { icon: 'airport', label: { en: 'Airport document pickup & drop-off', ar: 'استلام وتسليم المستندات من وإلى المطار' } },

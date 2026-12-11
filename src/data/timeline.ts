@@ -31,20 +31,9 @@ export const milestones: Milestone[] = [
     icon: 'building',
   },
   {
-    id: 'iata',
+    id: 'digital',
     stage: 2,
     year: '2011',
-    title: { en: 'IATA accreditation', ar: 'الحصول على اعتماد IATA' },
-    text: {
-      en: 'Accredited by the International Air Transport Association, issuing tickets directly on airline systems.',
-      ar: 'اعتماد الاتحاد الدولي للنقل الجوي، لنصدر التذاكر مباشرة على أنظمة شركات الطيران.',
-    },
-    icon: 'award',
-  },
-  {
-    id: 'digital',
-    stage: 3,
-    year: '2012',
     title: { en: 'Launch of GraceLink Digital', ar: 'إطلاق غريس لينك الرقمية' },
     text: {
       en: 'A digital agency for content, online stores, campaigns and brand identity — growing Saudi brands.',
@@ -54,14 +43,25 @@ export const milestones: Milestone[] = [
   },
   {
     id: 'delivery',
-    stage: 4,
-    year: '2013',
+    stage: 3,
+    year: '2012',
     title: { en: 'Launch of GraceLink Logistics', ar: 'إطلاق غريس لينك للخدمات اللوجستية' },
     text: {
       en: 'Storage, shipping and distribution solutions, plus fast courier and document delivery.',
       ar: 'حلول التخزين والشحن والتوزيع، إلى جانب التوصيل السريع للطرود والمستندات.',
     },
     icon: 'truck',
+  },
+  {
+    id: 'iata',
+    stage: 4,
+    year: '2013',
+    title: { en: 'IATA cargo accreditation', ar: 'اعتماد IATA للشحن الجوي' },
+    text: {
+      en: 'GraceLink Logistics became an IATA Accredited Cargo Agent, selling and handling international air cargo.',
+      ar: 'أصبحت غريس لينك للخدمات اللوجستية وكيل شحن جوي معتمدًا من IATA، لبيع ومناولة الشحن الجوي الدولي.',
+    },
+    icon: 'award',
   },
   {
     id: 'repairing',

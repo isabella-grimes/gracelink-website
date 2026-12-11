@@ -33,6 +33,10 @@ export function IATA() {
                 <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t('iata.licenseeLabel')}</dt>
                 <dd className="mt-1 text-lg font-bold text-ink">{l(site.iataLicensee)}</dd>
               </div>
+              <div className="bg-surface px-5 py-4 sm:col-span-2">
+                <dt className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{t('iata.scopeLabel')}</dt>
+                <dd className="mt-1 text-lg font-bold text-ink">{t('iata.scope')}</dd>
+              </div>
             </dl>
             <ul className="mt-8 space-y-3">
               {Array.isArray(points) &&

@@ -10,7 +10,7 @@ export const seo = {
     locale: 'en_US',
     title: 'GraceLink Group — The Name You Can Trust | Travel, Umrah, Digital, Logistics & Maintenance in Jeddah',
     description:
-      'GraceLink Group: 15 years of trusted service from Jeddah. IATA-accredited travel & tourism, Labayak Umrah services, GraceLink Digital, GraceLink Logistics and GraceLink Repair & Maintenance — one group, every service.',
+      'GraceLink Group: 15 years of trusted service from Jeddah. Travel & tourism, Labayak Umrah services, GraceLink Digital, IATA-accredited air cargo with GraceLink Logistics, and GraceLink Repair & Maintenance — one group, every service.',
   },
   ar: {
     path: '/ar/',
@@ -19,7 +19,7 @@ export const seo = {
     locale: 'ar_SA',
     title: 'مجموعة غريس لينك — الاسم الذي تثق به | سفر وعمرة وخدمات رقمية ولوجستية وصيانة في جدة',
     description:
-      'مجموعة غريس لينك: 15 عامًا من الخدمة الموثوقة من جدة. سفر وسياحة معتمدة من IATA، خدمات العمرة من لبّيك، غريس لينك الرقمية، الخدمات اللوجستية، والإصلاح والصيانة — مجموعة واحدة لكل خدماتك.',
+      'مجموعة غريس لينك: 15 عامًا من الخدمة الموثوقة من جدة. سفر وسياحة، خدمات العمرة من لبّيك، غريس لينك الرقمية، شحن جوي معتمد من IATA مع غريس لينك للخدمات اللوجستية، والإصلاح والصيانة — مجموعة واحدة لكل خدماتك.',
   },
 } as const;
 
@@ -75,16 +75,21 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
         areaServed: 'SA',
         priceRange: '$$',
         openingHoursSpecification,
-        ...(isPlaceholder(site.iataNumber)
-          ? {}
-          : { identifier: { '@type': 'PropertyValue', propertyID: 'IATA', value: site.iataNumber } }),
+        image: `${site.url}/og-image.jpg`,
+      };
+    }
+    if (c.id === 'delivery' && !isPlaceholder(site.iataNumber)) {
+      // IATA Accredited Cargo Agent certificate (issued to Gracelink Company LTD, Jeddah)
+      return {
+        ...base,
+        identifier: { '@type': 'PropertyValue', propertyID: 'IATA', value: site.iataNumber },
         hasCredential: {
           '@type': 'EducationalOccupationalCredential',
-          credentialCategory: 'IATA Accreditation',
-          ...(isPlaceholder(site.iataNumber) ? {} : { identifier: site.iataNumber, name: `IATA accreditation ${site.iataNumber} — ${site.iataLicensee.en}` }),
+          credentialCategory: 'IATA Accredited Cargo Agent',
+          identifier: site.iataNumber,
+          name: `IATA Accredited Cargo Agent ${site.iataNumber} — ${site.iataLicensee.en}`,
           recognizedBy: { '@type': 'Organization', name: 'International Air Transport Association (IATA)' },
         },
-        image: `${site.url}/og-image.jpg`,
       };
     }
     return base;

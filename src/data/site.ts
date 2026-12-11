@@ -145,9 +145,9 @@ export const site = {
     ar: 'العربية · الإنجليزية · الأردية · الهندية',
   } as L,
 
-  /** IATA accreditation: numeric agent code and the agency name registered with IATA. */
+  /** IATA Accredited Cargo Agent (GraceLink Logistics): IATA code and the company named on the certificate. */
   iataNumber: '71237832',
-  iataLicensee: { en: 'Grace Link Travel & Tourism Agency', ar: 'وكالة غريس لينك للسفر والسياحة' } as L,
+  iataLicensee: { en: 'Gracelink Company LTD', ar: 'شركة غريس لينك المحدودة' } as L,
   crNumber: '7051405004',
   vatNumber: '314175520900003',
 
