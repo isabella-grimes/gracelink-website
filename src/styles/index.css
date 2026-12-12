@@ -329,3 +329,16 @@ html.has-custom-cursor select {
 @keyframes gl-wipe { from { clip-path: inset(0 100% 0 0); opacity: 0.3; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
 @keyframes gl-halo { 0%, 100% { opacity: 0.35; transform: scale(0.95); } 50% { opacity: 0.85; transform: scale(1.05); } }
 @keyframes gl-bar { from { transform: scaleX(0); } to { transform: scaleX(0.92); } }
+
+/* Team portfolio on short laptop screens (pinned story must fit under the header) */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .pf-stage .pf-name { font-size: clamp(2.6rem, 7.2vh, 4rem); margin-top: 0.4rem; }
+  .pf-stage .pf-tagline { margin-top: 0.5rem; font-size: 1.05rem; }
+  .pf-stage .pf-stats { margin-top: 1rem; }
+  .pf-stage .pf-stats > div { padding: 0.75rem 1rem; }
+  .pf-stage .pf-stats dd { font-size: clamp(1.9rem, 5.4vh, 2.6rem); }
+  .pf-stage .pf-bio { margin-top: 1rem; font-size: 0.92rem; line-height: 1.55; }
+  .pf-stage .pf-bio > * + * { margin-top: 0.5rem; }
+  .pf-stage .pf-cta { margin-top: 1.1rem; }
+  .pf-stage .pf-portrait { max-width: min(440px, calc((100vh - 150px) * 420 / 478)); }
+}

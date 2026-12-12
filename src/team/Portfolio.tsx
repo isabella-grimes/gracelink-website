@@ -27,16 +27,74 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
   const current = useRef(0);
   const statEls = useRef<(HTMLSpanElement | null)[]>([]);
   const idle = useRef(false);
+  const hovering = useRef(false);
+  const zTop = useRef(1);
+  const fadeTimer = useRef(0);
+  const shuffleTimer = useRef(0);
 
-  const setFrame = useCallback((i: number) => {
+  /**
+   * Show one portrait frame. Instant for scroll scrubbing and blinks; `smooth`
+   * cross-fades the new frame in on top of the old one (no dip to the background).
+   */
+  const showFrame = useCallback((i: number, smooth = false) => {
     const next = Math.max(0, Math.min(m.frames - 1, Math.round(i)));
     if (next === current.current) return;
-    const prev = frames.current[current.current];
     const el = frames.current[next];
-    if (el) el.style.opacity = '1';
-    if (prev) prev.style.opacity = '0';
+    if (!el) return;
+    window.clearTimeout(fadeTimer.current);
+    const hideOthers = () =>
+      frames.current.forEach((f, k) => {
+        if (f && k !== next) {
+          f.style.transition = 'none';
+          f.style.opacity = '0';
+        }
+      });
+    el.style.zIndex = String(++zTop.current);
+    if (smooth) {
+      el.style.transition = 'opacity 0.5s cubic-bezier(.4,0,.2,1)';
+      el.style.opacity = '1';
+      fadeTimer.current = window.setTimeout(hideOthers, 520);
+    } else {
+      el.style.transition = 'none';
+      el.style.opacity = '1';
+      hideOthers();
+    }
     current.current = next;
   }, [m.frames]);
+
+  /** Scroll-driven frames pause while the mouse is shuffling the portrait. */
+  const setFrame = useCallback((i: number) => {
+    if (!hovering.current) showFrame(i);
+  }, [showFrame]);
+
+  // Hover (mouse) or tap (touch): shuffle through his expressions at random, smoothly.
+  const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const shuffleStep = () => {
+    let n = current.current;
+    while (n === current.current) n = Math.floor(Math.random() * m.frames);
+    showFrame(n, true);
+  };
+  const startShuffle = (burst?: number) => {
+    if (reduced()) return;
+    window.clearInterval(shuffleTimer.current);
+    hovering.current = true;
+    let left = burst ?? Infinity;
+    shuffleStep();
+    shuffleTimer.current = window.setInterval(() => {
+      if (--left <= 0) return stopShuffle();
+      shuffleStep();
+    }, 620);
+  };
+  const stopShuffle = () => {
+    window.clearInterval(shuffleTimer.current);
+    if (!hovering.current) return;
+    hovering.current = false;
+    showFrame(m.restFrame, true);
+  };
+  useEffect(() => () => {
+    window.clearInterval(shuffleTimer.current);
+    window.clearTimeout(fadeTimer.current);
+  }, []);
 
   const setStats = (p: number) =>
     m.stats.forEach((s, i) => {
@@ -49,9 +107,10 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
     let timer = 0;
     let playing = 0;
     const blink = () => {
-      if (idle.current && current.current === m.restFrame && !document.hidden) {
+      if (idle.current && !hovering.current && current.current === m.restFrame && !document.hidden) {
         let k = 0;
         playing = window.setInterval(() => {
+          if (hovering.current) return window.clearInterval(playing);
           setFrame(m.blink[k++]);
           if (k >= m.blink.length) window.clearInterval(playing);
         }, 55);
@@ -175,17 +234,24 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
 
   return (
     <div ref={root} id={m.id} className="relative bg-brand-space text-white">
-      <div data-p="stage" className="relative flex min-h-[100svh] items-center overflow-hidden py-20 lg:h-[100svh] lg:py-0">
+      <div data-p="stage" className="pf-stage relative flex min-h-[100svh] items-center overflow-hidden py-20 lg:h-[100svh] lg:pb-0 lg:pt-[72px]">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,#060B22,#0B1438_55%,#060B22)]" />
         <div className="container relative grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
           {/* Portrait */}
-          <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[400px] lg:col-span-5 lg:max-w-[440px]">
+          <div className="pf-portrait relative mx-auto w-full max-w-[340px] sm:max-w-[400px] lg:col-span-5 lg:max-w-[440px]">
             <div data-p="glow" aria-hidden="true" className="absolute -inset-[18%] rounded-full bg-[radial-gradient(circle,rgba(30,91,216,.55),rgba(30,91,216,.12)_45%,transparent_70%)]" />
             <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute -inset-[9%] h-[118%] w-[118%] -rotate-90 overflow-visible">
               <circle cx="50" cy="50" r="49" fill="none" stroke="rgba(255,255,255,.08)" strokeWidth=".35" />
               <circle data-p="ring" cx="50" cy="50" r="49" fill="none" stroke="#D4A017" strokeWidth=".6" strokeLinecap="round" />
             </svg>
-            <figure data-p="card" className="relative aspect-[420/478] overflow-hidden rounded-[32px] bg-[#0d2c8f] shadow-[0_40px_80px_-30px_rgba(0,0,0,.8)] ring-1 ring-white/15">
+            <figure
+              data-p="card"
+              onPointerEnter={(e) => e.pointerType !== 'touch' && startShuffle()}
+              onPointerLeave={(e) => e.pointerType !== 'touch' && stopShuffle()}
+              onPointerDown={(e) => e.pointerType === 'touch' && startShuffle(5)}
+              className="group relative aspect-[420/478] overflow-hidden rounded-[32px] bg-[#0d2c8f] shadow-[0_40px_80px_-30px_rgba(0,0,0,.8)] ring-1 ring-white/15 transition-shadow duration-500 hover:shadow-[0_40px_90px_-25px_rgba(212,160,23,.45)]"
+            >
+              <div className="absolute inset-0 transition-transform duration-[1.2s] ease-out group-hover:scale-[1.045]">
               {Array.from({ length: m.frames }, (_, i) => (
                 <img
                   key={i}
@@ -203,6 +269,7 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
                   style={{ opacity: i === current.current ? 1 : 0 }}
                 />
               ))}
+              </div>
               <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#060B22]/85 to-transparent" />
               <figcaption className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 text-sm">
                 <span className="inline-flex items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 font-semibold backdrop-blur">
@@ -226,7 +293,7 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
               <Icon name="plane" size={16} />
               {role}
             </p>
-            <h2 data-p="name" className="mt-3 font-display text-5xl font-extrabold leading-[1.02] sm:text-6xl xl:text-7xl">
+            <h2 data-p="name" className="pf-name mt-3 font-display text-5xl font-extrabold leading-[1.02] sm:text-6xl xl:text-7xl">
               <span className="sr-only">{name}</span>
               <span aria-hidden="true">
                 {name.split(' ').map((w, i) => (
@@ -238,9 +305,9 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
                 ))}
               </span>
             </h2>
-            <p data-p="tagline" className="mt-4 max-w-xl text-lg text-white/75 md:text-xl">{l(m.tagline)}</p>
+            <p data-p="tagline" className="pf-tagline mt-4 max-w-xl text-lg text-white/75 md:text-xl">{l(m.tagline)}</p>
 
-            <dl data-p="stats" className="mt-8 grid max-w-2xl grid-cols-3 gap-3 sm:gap-4">
+            <dl data-p="stats" className="pf-stats mt-8 grid max-w-2xl grid-cols-3 gap-3 sm:gap-4">
               {m.stats.map((s, i) => (
                 <div key={i} data-p="stat" className="relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.05] p-3 sm:p-5">
                   <dt className="order-2 mt-1 text-xs leading-snug text-white/65 sm:text-sm">{l(s.label)}</dt>
@@ -261,7 +328,7 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
               ))}
             </dl>
 
-            <div className="mt-7 max-w-2xl space-y-3 text-base leading-relaxed text-white/75">
+            <div className="pf-bio mt-7 max-w-2xl space-y-3 text-base leading-relaxed text-white/75">
               {m.bio.map((p, i) => (
                 <p key={i} data-p="bio">
                   {l(p)}
@@ -269,7 +336,7 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
               ))}
             </div>
 
-            <ul className="mt-8 flex flex-wrap gap-3" aria-label={t('team.contactTitle', { name })}>
+            <ul className="pf-cta mt-8 flex flex-wrap gap-3" aria-label={t('team.contactTitle', { name })}>
               {buttons.map((b) => (
                 <li key={b.key} data-p="cta">
                   <a
