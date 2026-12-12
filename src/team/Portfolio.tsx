@@ -5,6 +5,7 @@ import type { Department, Member, Stat } from '../data/team';
 import { useLang } from '../i18n';
 import { assetUrl } from '../lib/assets';
 import { gsap, useGSAP } from '../lib/gsap';
+import { pagePath } from '../lib/page';
 import { waLink } from '../lib/whatsapp';
 
 const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 0 });
@@ -20,7 +21,7 @@ const frameUrl = (m: Member, i: number) => assetUrl(`${m.photoDir}/f${String(i).
  * Phones: the same beats play as you scroll past, without pinning.
  * Reduced motion: everything is shown at once, portrait looking at the camera.
  */
-export function Portfolio({ member: m, department }: { member: Member; department: Department }) {
+export function Portfolio({ member: m, department, intro = false }: { member: Member; department: Department; /** First thing on its own page: name & photo play in on load */ intro?: boolean }) {
   const { t, l, lang } = useLang();
   const root = useRef<HTMLDivElement>(null);
   const frames = useRef<(HTMLImageElement | null)[]>([]);
@@ -161,13 +162,25 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
             },
           },
         });
-        tl.fromTo(q('[data-p="card"]'), { scale: 0.86, yPercent: 6, opacity: 0.35 }, { scale: 1, yPercent: 0, opacity: 1, duration: 0.16 }, 0)
-          .fromTo(q('[data-p="glow"]'), { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3 }, 0)
+        if (intro) {
+          // Opening screen of the expert's page: photo, name and tagline play in on load
+          gsap
+            .timeline({ delay: 0.1, defaults: { ease: 'expo.out' } })
+            .from(q('[data-p="card"]'), { scale: 0.9, opacity: 0, duration: 1.2 }, 0)
+            .from(q('[data-p="crumb"]'), { opacity: 0, y: 12, duration: 0.8 }, 0.1)
+            .from(q('[data-p="role"]'), { opacity: 0, y: 20, duration: 0.8 }, 0.2)
+            .from(q('[data-p="word"]'), { yPercent: 115, duration: 1.1, stagger: 0.1 }, 0.3)
+            .from(q('[data-p="tagline"]'), { opacity: 0, y: 16, duration: 0.9 }, 0.6)
+            .from(q('[data-p="hint"]'), { opacity: 0, duration: 0.8 }, 1);
+        } else {
+          tl.fromTo(q('[data-p="card"]'), { scale: 0.86, yPercent: 6, opacity: 0.35 }, { scale: 1, yPercent: 0, opacity: 1, duration: 0.16 }, 0)
+            .from(q('[data-p="role"]'), { opacity: 0, y: 24, duration: 0.08 }, 0.05)
+            .from(q('[data-p="word"]'), { yPercent: 115, duration: 0.12, stagger: 0.03 }, 0.07)
+            .from(q('[data-p="tagline"]'), { opacity: 0, y: 20, duration: 0.08 }, 0.2);
+        }
+        tl.fromTo(q('[data-p="glow"]'), { scale: 0.5, opacity: intro ? 0.4 : 0 }, { scale: 1, opacity: 1, duration: 0.3 }, 0)
           .to(q('[data-p="hint"]'), { opacity: 0, y: -10, duration: 0.06 }, 0.02)
           .to(proxy, { f: m.restFrame, duration: 0.55, ease: 'none', onUpdate: () => setFrame(proxy.f) }, 0)
-          .from(q('[data-p="role"]'), { opacity: 0, y: 24, duration: 0.08 }, 0.05)
-          .from(q('[data-p="word"]'), { yPercent: 115, duration: 0.12, stagger: 0.03 }, 0.07)
-          .from(q('[data-p="tagline"]'), { opacity: 0, y: 20, duration: 0.08 }, 0.2)
           .from(q('[data-p="stat"]'), { opacity: 0, y: 30, duration: 0.08, stagger: 0.04 }, 0.27)
           .to(proxy, { n: 1, duration: 0.24, ease: 'power1.out', onUpdate: () => setStats(proxy.n) }, 0.29)
           .from(q('[data-p="bio"]'), { opacity: 0, y: 24, duration: 0.1, stagger: 0.06 }, 0.52)
@@ -225,6 +238,7 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
 
   const name = l(m.name);
   const role = l(m.role);
+  const NameTag = intro ? 'h1' : 'h2';
   const mail = `mailto:${m.email}?subject=${encodeURIComponent(lang === 'ar' ? 'استفسار سفر — غريس لينك' : 'Travel enquiry — GraceLink')}`;
   const buttons = [
     { key: 'whatsapp', icon: 'whatsapp' as const, label: t('team.whatsapp'), value: m.phoneDisplay, href: waLink(m.whatsapp, l(m.whatsappMessage)), ext: true, cls: 'bg-[#25D366] text-white hover:bg-[#1ebe5b] shadow-[0_10px_30px_-10px_rgba(37,211,102,.7)]' },
@@ -264,7 +278,8 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
                   width={420}
                   height={478}
                   decoding="async"
-                  loading="lazy"
+                  loading={intro && i === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={intro && i === 0 ? 'high' : 'auto'}
                   className="absolute inset-0 h-full w-full object-cover"
                   style={{ opacity: i === current.current ? 1 : 0 }}
                 />
@@ -289,11 +304,25 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
 
           {/* Story */}
           <div className="lg:col-span-7">
+            {intro && (
+              <nav data-p="crumb" aria-label={t('team.breadcrumb')} className="mb-3 text-sm text-white/55">
+                <ol className="flex flex-wrap items-center gap-1.5">
+                  <li>
+                    <a href={pagePath('team', lang)} className="inline-flex items-center gap-1.5 font-semibold text-white/80 hover:text-brand-gold">
+                      <Icon name="arrow" size={15} flipRtl className="rotate-180" />
+                      {t('team.backTo')}
+                    </a>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                  <li>{l(department.name)}</li>
+                </ol>
+              </nav>
+            )}
             <p data-p="role" className="inline-flex items-center gap-2 font-display text-sm font-bold uppercase tracking-[0.2em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">
               <Icon name="plane" size={16} />
               {role}
             </p>
-            <h2 data-p="name" className="pf-name mt-3 font-display text-5xl font-extrabold leading-[1.02] sm:text-6xl xl:text-7xl">
+            <NameTag data-p="name" className="pf-name mt-3 font-display text-5xl font-extrabold leading-[1.02] sm:text-6xl xl:text-7xl">
               <span className="sr-only">{name}</span>
               <span aria-hidden="true">
                 {name.split(' ').map((w, i) => (
@@ -304,7 +333,7 @@ export function Portfolio({ member: m, department }: { member: Member; departmen
                   </span>
                 ))}
               </span>
-            </h2>
+            </NameTag>
             <p data-p="tagline" className="pf-tagline mt-4 max-w-xl text-lg text-white/75 md:text-xl">{l(m.tagline)}</p>
 
             <dl data-p="stats" className="pf-stats mt-8 grid max-w-2xl grid-cols-3 gap-3 sm:gap-4">
@@ -371,7 +400,7 @@ function ContactCard({ member: m, buttons }: { member: Member; buttons: Button[]
       <div className="container grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-5">
           <Reveal>
-            <h3 className="font-display text-sm font-bold uppercase tracking-[0.2em] text-accent [:root[lang=ar]_&]:tracking-normal">{t('team.expertise')}</h3>
+            <h2 className="font-display text-sm font-bold uppercase tracking-[0.2em] text-accent [:root[lang=ar]_&]:tracking-normal">{t('team.expertise')}</h2>
           </Reveal>
           <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {m.expertise.map((e, i) => (
@@ -391,7 +420,7 @@ function ContactCard({ member: m, buttons }: { member: Member; buttons: Button[]
             <div className="relative flex items-center gap-4">
               <img src={frameUrl(m, m.restFrame)} alt="" width={64} height={64} loading="lazy" className="h-16 w-16 rounded-2xl object-cover object-top ring-2 ring-brand-gold" />
               <div>
-                <h3 className="font-display text-2xl font-extrabold sm:text-3xl">{t('team.contactTitle', { name })}</h3>
+                <h2 className="font-display text-2xl font-extrabold sm:text-3xl">{t('team.contactTitle', { name })}</h2>
                 <p className="mt-1 text-white/70">{t('team.contactText')}</p>
               </div>
             </div>

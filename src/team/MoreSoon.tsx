@@ -6,7 +6,7 @@ import { pagePath } from '../lib/page';
 import { waLink } from '../lib/whatsapp';
 
 /** Closing band: more profiles are coming; meanwhile, contact the office. */
-export function MoreSoon() {
+export function MoreSoon({ showBack = false }: { showBack?: boolean }) {
   const { t, lang } = useLang();
   return (
     <section aria-labelledby="more-soon" className="bg-bg pb-24 md:pb-32">
@@ -17,6 +17,12 @@ export function MoreSoon() {
             <p className="mt-2 text-muted">{t('team.moreSoonText')}</p>
           </div>
           <div className="flex flex-wrap gap-3">
+            {showBack && (
+              <a href={pagePath('team', lang)} className="btn-outline">
+                <Icon name="users" size={18} />
+                {t('team.allDepartments')}
+              </a>
+            )}
             <a href={`${pagePath('home', lang)}#contact`} className="btn-primary">
               <Icon name="mail" size={18} />
               {t('team.contactUs')}

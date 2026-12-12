@@ -1,6 +1,7 @@
 import { companies } from './companies';
 import { isPlaceholder, site } from './site';
-import { departments } from './team';
+import type { Route } from '../lib/page';
+import { departments, type Department, type Member } from './team';
 
 /** Per-language <head> metadata. Used at build time (vite.config.ts) and at runtime. */
 export const seo = {
@@ -44,7 +45,34 @@ export const teamSeo = {
   },
 } as const;
 
-export const pageSeo = (page: 'home' | 'team', lang: Lang) => (page === 'team' ? teamSeo : seo)[lang];
+export const findMember = (id?: string): { member: Member; department: Department } | undefined => {
+  for (const department of departments) {
+    const member = department.members.find((x) => x.id === id);
+    if (member) return { member, department };
+  }
+  return undefined;
+};
+
+/** <head> metadata for an expert's own page (/team/<id>/). */
+function memberSeo(id: string | undefined, lang: Lang) {
+  const found = findMember(id);
+  if (!found) return teamSeo[lang];
+  const { member: m, department: d } = found;
+  const stats = m.stats.map((s) => `${s.compact ? `${Math.round(s.value / 1000)}K` : s.value}${s.suffix ?? ''} ${s.label[lang].toLowerCase()}`).join(lang === 'ar' ? '، ' : ', ');
+  return {
+    ...seo[lang],
+    path: `${lang === 'ar' ? '/ar' : ''}/team/${m.id}/`,
+    title: lang === 'ar' ? `${m.name.ar} — ${m.role.ar} | مجموعة غريس لينك` : `${m.name.en} — ${m.role.en} | GraceLink Group`,
+    description: `${m.name[lang]}${lang === 'ar' ? '، ' : ', '}${m.role[lang]} — ${d.name[lang]}: ${stats}. ${m.tagline[lang]}`,
+  };
+}
+
+/** Metadata for any page; accepts a page name or a full route (for expert pages). */
+export const pageSeo = (route: Route | Route['page'], lang: Lang) => {
+  const r: Route = typeof route === 'string' ? { page: route } : route;
+  if (r.page === 'member') return memberSeo(r.memberId, lang);
+  return (r.page === 'team' ? teamSeo : seo)[lang];
+};
 
 export const ogImage = `${site.url}/og-image.jpg`;
 
@@ -165,35 +193,45 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
   };
 }
 
-/** schema.org ProfilePage for /team/: each team member as a Person working for their company. */
-export function buildTeamJsonLd(lang: Lang, resolveAsset: (rel: string) => string | null = (rel) => rel) {
+/**
+ * schema.org for the team pages: /team/ is a CollectionPage listing every expert
+ * (linking to their pages); /team/<id>/ is a ProfilePage about that Person.
+ */
+export function buildTeamJsonLd(lang: Lang, resolveAsset: (rel: string) => string | null = (rel) => rel, route: Route = { page: 'team' }) {
   const l = (v: { en: string; ar: string }) => v[lang];
-  const people = departments.flatMap((d) =>
-    d.members.map((m) => {
-      const photo = resolveAsset(`${m.photoDir}/portrait.jpg`);
-      return {
-        '@type': 'Person',
-        '@id': `${site.url}/team/#${m.id}`,
-        name: l(m.name),
-        jobTitle: l(m.role),
-        description: l(m.bio[0]),
-        email: `mailto:${m.email}`,
-        telephone: m.tel,
-        ...(photo ? { image: `${site.url}/assets/${photo}` } : {}),
-        knowsAbout: m.expertise.map((e) => e.label.en),
-        worksFor: { '@id': `${site.url}/#${d.companyId}` },
-      };
-    }),
-  );
-  return {
+  const prefix = lang === 'ar' ? '/ar' : '';
+  const person = (m: Member, d: Department) => {
+    const photo = resolveAsset(`${m.photoDir}/portrait.jpg`);
+    return {
+      '@type': 'Person',
+      '@id': `${site.url}/team/${m.id}/#person`,
+      url: `${site.url}${prefix}/team/${m.id}/`,
+      name: l(m.name),
+      jobTitle: l(m.role),
+      description: l(m.bio[0]),
+      email: `mailto:${m.email}`,
+      telephone: m.tel,
+      ...(photo ? { image: `${site.url}/assets/${photo}` } : {}),
+      knowsAbout: m.expertise.map((e) => e.label.en),
+      worksFor: { '@id': `${site.url}/#${d.companyId}` },
+    };
+  };
+  const meta = pageSeo(route, lang);
+  const base = {
     '@context': 'https://schema.org',
-    '@type': 'ProfilePage',
-    '@id': `${site.url}${teamSeo[lang].path}`,
-    url: `${site.url}${teamSeo[lang].path}`,
-    name: teamSeo[lang].title,
-    description: teamSeo[lang].description,
+    '@id': `${site.url}${meta.path}`,
+    url: `${site.url}${meta.path}`,
+    name: meta.title,
+    description: meta.description,
     inLanguage: lang,
     isPartOf: { '@id': `${site.url}/#organization` },
-    mainEntity: people.length === 1 ? people[0] : { '@type': 'ItemList', itemListElement: people.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: p })) },
+  };
+  const found = route.page === 'member' ? findMember(route.memberId) : undefined;
+  if (found) return { ...base, '@type': 'ProfilePage', mainEntity: person(found.member, found.department) };
+  const people = departments.flatMap((d) => d.members.map((m) => person(m, d)));
+  return {
+    ...base,
+    '@type': 'CollectionPage',
+    mainEntity: { '@type': 'ItemList', itemListElement: people.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: p })) },
   };
 }

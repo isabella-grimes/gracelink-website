@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 import { companies } from '../src/data/companies';
 import { buildJsonLd, buildTeamJsonLd, ogImage, pageSeo, type Lang } from '../src/data/seo';
 import { departments } from '../src/data/team';
-import type { Page } from '../src/lib/page';
+import { routeFromPath, type Route } from '../src/lib/page';
 import { site } from '../src/data/site';
 import { DESKTOP_DFRAC, POSTER_GLOBE_FRACTION } from '../src/lib/globeLayout';
 import { versionedAssetUrl } from './assetManifest';
@@ -34,13 +34,13 @@ function resolvePublicAsset(rel: string): string | null {
   return null;
 }
 
-function headFor(lang: Lang, page: Page): string {
+function headFor(lang: Lang, page: Route): string {
   const m = pageSeo(page, lang);
   const other: Lang = lang === 'en' ? 'ar' : 'en';
   const url = site.url + m.path;
   const en = pageSeo(page, 'en').path;
   const arPath = pageSeo(page, 'ar').path;
-  const data = page === 'team' ? buildTeamJsonLd(lang, resolvePublicAsset) : buildJsonLd(lang, resolvePublicAsset);
+  const data = page.page === 'home' ? buildJsonLd(lang, resolvePublicAsset) : buildTeamJsonLd(lang, resolvePublicAsset, page);
   const jsonLd = JSON.stringify(data).replace(/</g, '\\u003c');
   return [
     `<title>${esc(m.title)}</title>`,
@@ -65,22 +65,30 @@ function headFor(lang: Lang, page: Page): string {
     `<meta name="twitter:description" content="${esc(m.description)}" />`,
     `<meta name="twitter:image" content="${ogImage}" />`,
     `<script type="application/ld+json">${jsonLd}</script>`,
+    // Expert page: the first portrait frame is the largest image on screen
+    ...(page.page === 'member'
+      ? (() => {
+          const m = departments.flatMap((d) => d.members).find((x) => x.id === page.memberId);
+          return m ? [`<link rel="preload" as="image" href="${versionedAssetUrl(`${m.photoDir}/f00.webp`)}" type="image/webp" fetchpriority="high" />`] : [];
+        })()
+      : []),
   ].join('\n    ');
 }
 
 /** Plain-HTML fallback for crawlers / no-JS visitors. */
-function noscriptFor(lang: Lang, page: Page = 'home'): string {
+function noscriptFor(lang: Lang, page: Route = { page: 'home' }): string {
   const l = (v: { en: string; ar: string }) => esc(v[lang]);
-  if (page === 'team') {
+  if (page.page !== 'home') {
     const people = departments
       .flatMap((d) => d.members.map((m) => ({ d, m })))
+      .filter(({ m }) => page.page === 'team' || m.id === page.memberId)
       .map(
         ({ d, m }) =>
           `<h2>${l(m.name)}</h2><p><strong>${l(m.role)}</strong> — ${l(d.name)}</p>${m.bio.map((p) => `<p>${l(p)}</p>`).join('')}` +
           `<p><a href="mailto:${m.email}">${m.email}</a> · <a href="tel:${m.tel}">${m.phoneDisplay}</a> · <a href="https://wa.me/${m.whatsapp}">WhatsApp</a></p>`,
       )
       .join('');
-    return `<noscript><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>${esc(pageSeo('team', lang).title)}</h1>${people}<p><a href="${pageSeo('home', lang).path}">${l(site.name)}</a></p></div></noscript>`;
+    return `<noscript><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>${esc(pageSeo(page, lang).title)}</h1>${people}<p><a href="${pageSeo('home', lang).path}">${l(site.name)}</a></p></div></noscript>`;
   }
   const items = companies.map((c) => `<li><strong>${l(c.name)}</strong> — ${l(c.pitch)}</li>`).join('');
   const phones = site.offices
@@ -126,7 +134,7 @@ function shellFor(lang: Lang): string {
 <div class="gl-pre-o" aria-hidden="true">${loaderMarkup()}</div>`;
 }
 
-function localize(html: string, lang: Lang, page: Page = 'home'): string {
+function localize(html: string, lang: Lang, page: Route = { page: 'home' }): string {
   const m = pageSeo(page, lang);
   return html
     .replace(/<html[^>]*>/, `<html lang="${m.lang}" dir="${m.dir}">`)
@@ -156,7 +164,7 @@ export function htmlI18n(): Plugin {
     // Dev server: /ar/team/ is the Arabic team page (in the build it is a real file)
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
-        if (req.url && /^\/ar\/team(\/|\/index\.html)?(\?.*)?$/.test(req.url)) {
+        if (req.url && /^(\/ar)?\/team(\/[a-z0-9-]+)?\/?(index\.html)?(\?.*)?$/.test(req.url) && !/^\/team\/(index\.html)?(\?.*)?$/.test(req.url)) {
           (req as { originalUrl?: string }).originalUrl = req.url;
           req.url = '/team/index.html';
         }
@@ -167,7 +175,7 @@ export function htmlI18n(): Plugin {
       order: 'pre',
       handler(html, ctx) {
         const lang: Lang = ctx.originalUrl?.startsWith('/ar') ? 'ar' : 'en';
-        const page: Page = ctx.path.startsWith('/team/') ? 'team' : 'home';
+        const page: Route = ctx.path.startsWith('/team/') ? routeFromPath(ctx.originalUrl ?? '/team/') : { page: 'home' };
         return localize(html, lang, page).replace(/\/assets\/globe-poster\.webp(?!\?v=)/g, versionedAssetUrl('globe-poster.webp'));
       },
     },
@@ -176,14 +184,27 @@ export function htmlI18n(): Plugin {
       if (!fs.existsSync(enFile)) return;
       const pages: string[] = [];
       // English page → its Arabic twin under /ar/
-      for (const [page, rel] of [['home', ''], ['team', 'team']] as const) {
-        const file = path.join(outDir, rel, 'index.html');
+      const routes: [Route, string, string][] = [
+        [{ page: 'home' }, '', ''],
+        [{ page: 'team' }, 'team', 'team'],
+        // Every expert gets a real page built from the team page's HTML
+        ...departments.flatMap((d) => d.members.map((m): [Route, string, string] => [{ page: 'member', memberId: m.id }, 'team', `team/${m.id}`])),
+      ];
+      for (const [route, src, rel] of routes) {
+        const file = path.join(outDir, src, 'index.html');
         if (!fs.existsSync(file)) continue;
-        const en = fs.readFileSync(file, 'utf8');
-        const ar = localize(en, 'ar', page);
-        fs.mkdirSync(path.join(outDir, 'ar', rel), { recursive: true });
-        fs.writeFileSync(path.join(outDir, 'ar', rel, 'index.html'), ar);
-        pages.push(en, ar);
+        const built = fs.readFileSync(file, 'utf8');
+        for (const lang of ['en', 'ar'] as const) {
+          if (lang === 'en' && route.page !== 'member') {
+            pages.push(built);
+            continue;
+          }
+          const html = localize(built, lang, route);
+          const dir = path.join(outDir, lang === 'ar' ? 'ar' : '', rel);
+          fs.mkdirSync(dir, { recursive: true });
+          fs.writeFileSync(path.join(dir, 'index.html'), html);
+          pages.push(html);
+        }
       }
 
       const headersFile = path.join(outDir, '_headers');

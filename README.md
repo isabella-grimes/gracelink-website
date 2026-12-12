@@ -145,9 +145,9 @@ All text lives in **`src/data/`** and **`src/i18n/`**, so you never need to touc
 
 ### Our Team page
 
-`/team/` (Arabic: `/ar/team/`) is a separate, lightweight page — it does not load the 3D globe. Links to it: the gold **Our Team** button in the header (and mobile menu), **Meet our team** in the About section, and the footer.
+`/team/` (Arabic: `/ar/team/`) lists the departments; each expert has their own page at `/team/<id>/` (e.g. `/team/muhammad-aakash/`) with the scroll-animated portfolio. These pages are lightweight — they do not load the 3D globe. Links to `/team/`: the gold **Our Team** button in the header (and mobile menu), **Meet our team** in the About section, and the footer.
 
-**Adding a person:** put them in a department's `members` in `src/data/team.ts`, and their photos in `public/assets/team/<id>/`:
+**Adding a person:** put them in a department's `members` in `src/data/team.ts` — the build creates their page (English and Arabic) automatically; add both URLs to `public/sitemap.xml`. Their photos go in `public/assets/team/<id>/`:
 - `f00.webp … fNN.webp` — portrait frames (420×478) played as you scroll, from looking away (`f00`) to looking at the camera (`restFrame`), followed by blink frames (`blink`). A short phone video of the person turning to the camera and blinking works well: export frames and crop them to the same size.
 - `portrait.jpg` — used by search engines (schema.org Person).
 - `<id>.vcf` — the "Save contact" card.

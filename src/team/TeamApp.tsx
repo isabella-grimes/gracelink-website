@@ -4,9 +4,10 @@ import { CustomCursor } from '../components/CustomCursor';
 import { Footer } from '../components/Footer';
 import { Header } from '../components/Header';
 import { WhatsAppFab } from '../components/WhatsAppFab';
-import { departments } from '../data/team';
 import { useLang } from '../i18n';
+import { findMember } from '../data/seo';
 import { ScrollTrigger } from '../lib/gsap';
+import { currentRoute } from '../lib/page';
 import { scrollToTarget, startSmoothScroll } from '../lib/smoothScroll';
 import { MoreSoon } from './MoreSoon';
 import { Portfolio } from './Portfolio';
@@ -14,6 +15,7 @@ import { TeamHero } from './TeamHero';
 
 export default function TeamApp() {
   const { t, lang } = useLang();
+  const expert = currentRoute.page === 'member' ? findMember(currentRoute.memberId) : undefined;
 
   useEffect(() => startSmoothScroll(), []);
 
@@ -35,17 +37,8 @@ export default function TeamApp() {
       <CustomCursor />
       <Header />
       <main id="main">
-        <TeamHero />
-        {departments
-          .filter((d) => d.members.length > 0)
-          .map((d) => (
-            <section key={d.id} id={`dept-${d.id}`} aria-label={d.name[lang]}>
-              {d.members.map((m) => (
-                <Portfolio key={m.id} member={m} department={d} />
-              ))}
-            </section>
-          ))}
-        <MoreSoon />
+        {expert ? <Portfolio member={expert.member} department={expert.department} intro /> : <TeamHero />}
+        <MoreSoon showBack={!!expert} />
       </main>
       <Footer />
       <WhatsAppFab show />

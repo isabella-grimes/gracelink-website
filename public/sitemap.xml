@@ -36,4 +36,22 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://gracelinkgroup.com/team/muhammad-aakash/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gracelinkgroup.com/team/muhammad-aakash/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gracelinkgroup.com/ar/team/muhammad-aakash/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gracelinkgroup.com/team/muhammad-aakash/" />
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://gracelinkgroup.com/ar/team/muhammad-aakash/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://gracelinkgroup.com/team/muhammad-aakash/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gracelinkgroup.com/ar/team/muhammad-aakash/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gracelinkgroup.com/team/muhammad-aakash/" />
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
 </urlset>

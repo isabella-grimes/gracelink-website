@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion';
-import type { MouseEvent } from 'react';
 import { Icon } from '../components/Icon';
 import { Logo } from '../components/Logo';
 import { SplitText } from '../components/SplitText';
@@ -7,17 +6,11 @@ import { companyById } from '../data/companies';
 import { departments } from '../data/team';
 import { useLang } from '../i18n';
 import { assetUrl, opticalHeight } from '../lib/assets';
-import { scrollToTarget } from '../lib/smoothScroll';
+import { memberPath } from '../lib/page';
 
 /** Page intro + the list of departments (cards link to each department's profiles). */
 export function TeamHero() {
-  const { t, l } = useLang();
-
-  const jump = (id: string) => (e: MouseEvent) => {
-    e.preventDefault();
-    scrollToTarget(id);
-    history.replaceState(history.state, '', `${location.pathname}#${id}`);
-  };
+  const { t, l, lang } = useLang();
 
   return (
     <section aria-labelledby="team-title" className="relative overflow-hidden bg-brand-space pb-20 pt-32 text-white md:pb-28 md:pt-40">
@@ -48,7 +41,8 @@ export function TeamHero() {
           {departments.map((d, i) => {
             const c = companyById(d.companyId);
             const live = d.members.length > 0;
-            const target = live ? (d.members.length === 1 ? d.members[0].id : `dept-${d.id}`) : null;
+            // One expert: the whole card opens their page. Several: each name is its own link.
+            const single = d.members.length === 1 ? memberPath(d.members[0].id, lang) : null;
             const body = (
               <>
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1 rounded-t-3xl" style={{ background: `linear-gradient(90deg, ${c.color}, ${c.accent})` }} />
@@ -58,14 +52,26 @@ export function TeamHero() {
                 <h3 className="mt-5 font-display text-lg font-bold leading-snug">{l(d.name)}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-white/65">{l(d.intro)}</p>
                 {live ? (
-                  <span className="mt-5 flex items-center justify-between gap-3">
-                    <span className="flex items-center gap-2">
-                      {d.members.map((m) => (
-                        <img key={m.id} src={assetUrl(`${m.photoDir}/f${String(m.restFrame).padStart(2, '0')}.webp`)} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover object-top ring-2 ring-brand-gold" />
-                      ))}
-                      <span className="text-sm font-semibold text-brand-gold">{t('team.members', { count: d.members.length })}</span>
-                    </span>
-                    <Icon name="arrow" size={18} flipRtl className="text-brand-gold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+                  <span className="mt-5 grid min-w-0 grid-cols-1 gap-2">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-white/50 [:root[lang=ar]_&]:tracking-normal">{t('team.members', { count: d.members.length })}</span>
+                    {d.members.map((m) => {
+                      const row = (
+                        <>
+                          <img src={assetUrl(`${m.photoDir}/f${String(m.restFrame).padStart(2, '0')}.webp`)} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full object-cover object-top ring-2 ring-brand-gold" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-bold leading-tight text-white">{l(m.name)}</span>
+                            <span className="mt-0.5 block text-xs leading-tight text-brand-gold">{l(m.role)}</span>
+                          </span>
+                          <Icon name="arrow" size={18} flipRtl className="shrink-0 text-brand-gold transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+                        </>
+                      );
+                      return single ? (
+                        <span key={m.id} className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-white/[0.06] p-2">{row}</span>
+                      ) : (
+                        <a key={m.id} href={memberPath(m.id, lang)} className="group/m flex min-w-0 items-center gap-2.5 rounded-2xl bg-white/[0.06] p-2 hover:bg-white/10">{row}</a>
+                      );
+                    })}
+                    {single && <span className="mt-1 text-sm font-semibold text-brand-gold">{t('team.viewProfile')}</span>}
                   </span>
                 ) : (
                   <span className="mt-5 inline-flex items-center gap-2 self-start rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/55">
@@ -78,12 +84,12 @@ export function TeamHero() {
             const cls = 'group relative flex h-full flex-col rounded-3xl border p-5 transition-[border-color,background-color,transform] duration-300';
             return (
               <motion.li key={d.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.55 + i * 0.08, ease: [0.16, 1, 0.3, 1] }}>
-                {target ? (
-                  <a href={`#${target}`} onClick={jump(target)} className={`${cls} border-brand-gold/50 bg-white/[0.07] hover:-translate-y-1 hover:border-brand-gold hover:bg-white/10`}>
+                {single ? (
+                  <a href={single} className={`${cls} border-brand-gold/50 bg-white/[0.07] hover:-translate-y-1 hover:border-brand-gold hover:bg-white/10`}>
                     {body}
                   </a>
                 ) : (
-                  <div className={`${cls} border-white/10 bg-white/[0.03]`}>{body}</div>
+                  <div className={`${cls} ${live ? 'border-brand-gold/50 bg-white/[0.07]' : 'border-white/10 bg-white/[0.03]'}`}>{body}</div>
                 )}
               </motion.li>
             );

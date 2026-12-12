@@ -1,7 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next, useTranslation } from 'react-i18next';
 import { pageSeo, seo, type Lang } from '../data/seo';
-import { currentPage, pagePath } from '../lib/page';
+import { currentRoute, routePath } from '../lib/page';
 import type { L } from '../data/site';
 import { readStorage, writeStorage } from '../lib/storage';
 import ar from './ar.json';
@@ -13,7 +13,7 @@ const STORAGE_KEY = 'gl-lang';
 function detectInitialLanguage(): Lang {
   const path = window.location.pathname;
   if (path === '/ar' || path.startsWith('/ar/')) return 'ar';
-  if ((path === '/' || path === '/team/' || path === '/team') && readStorage(STORAGE_KEY) === 'ar') return 'ar';
+  if (!path.startsWith('/ar') && readStorage(STORAGE_KEY) === 'ar' && (path === '/' || path.startsWith('/team'))) return 'ar';
   return 'en';
 }
 
@@ -24,7 +24,7 @@ function setMeta(selector: string, attr: string, value: string) {
 
 /** Keep <html lang/dir>, title, description, canonical and OG tags in sync with the active language. */
 function applyDocumentLanguage(lang: Lang, updateUrl: 'push' | 'replace' | 'none') {
-  const m = pageSeo(currentPage, lang);
+  const m = pageSeo(currentRoute, lang);
   const root = document.documentElement;
   root.lang = m.lang;
   root.dir = m.dir;
@@ -43,7 +43,7 @@ function applyDocumentLanguage(lang: Lang, updateUrl: 'push' | 'replace' | 'none
     const onArabicPath = window.location.pathname.startsWith('/ar');
     const wantsArabic = lang === 'ar';
     if (onArabicPath !== wantsArabic) {
-      const url = pagePath(currentPage, lang) + window.location.search + window.location.hash;
+      const url = routePath(currentRoute, lang) + window.location.search + window.location.hash;
       if (updateUrl === 'push') window.history.pushState({ lang }, '', url);
       else window.history.replaceState({ lang }, '', url);
     }

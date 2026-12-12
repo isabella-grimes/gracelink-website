@@ -199,8 +199,8 @@
     "title": "The People Behind the Name You Can Trust",
     "subtitle": "Five companies, one family of specialists. Meet the experts who plan your journeys, guide your Umrah, build your brand, move your cargo and look after your home.",
     "departments": "Departments",
-    "members_one": "{{count}} expert profile",
-    "members_other": "{{count}} expert profiles",
+    "members_one": "Expert",
+    "members_other": "Experts",
     "soon": "Profiles coming soon",
     "view": "Meet the team",
     "department": "Department",
@@ -216,6 +216,10 @@
     "back": "Back to GraceLink Group",
     "moreSoon": "More team profiles are on the way",
     "moreSoonText": "We are adding the experts from every GraceLink company. Until then, our office team is one message away.",
-    "contactUs": "Contact GraceLink"
+    "contactUs": "Contact GraceLink",
+    "viewProfile": "View profile",
+    "allDepartments": "All departments",
+    "backTo": "Our Team",
+    "breadcrumb": "Breadcrumb"
   }
 }
