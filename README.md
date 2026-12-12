@@ -107,8 +107,18 @@ Logos must have real transparency. A PNG or SVG with nothing behind it is ideal.
 | SNB | companieslogo.com |
 | Absher, Qiwa, Mudad, Jawazat, Public Security | iconape.com |
 | Amanat Jeddah | vectorseek.com (checkerboard removed) |
+| Footer: Visa, Mastercard, Apple Pay, Google Pay | Simple Icons (white, `public/assets/footer/`) |
+| Footer: mada, Sabre, Amadeus | Wikimedia Commons (recoloured white) |
+| Airline logos (1,087 airlines) | github.com/spydogenesis/airlines-logo, rebuilt by `scripts/build-airlines.mjs` |
 
 These are trademarks of their owners. They are shown to identify services handled for customers, with the on-page disclaimer. Some government bodies have their own logo-use rules, so confirm you're comfortable with that use before launch, and swap in official files if any agency provides them.
+
+### Airline Partners section
+
+- `public/assets/airlines/<IATA>.webp`: trimmed, full-resolution WebP logos (about 4 KB each). They are **not** in the main asset manifest; the section reads `src/data/airlines/featured.json` (the marquee list, bundled) and `src/data/airlines/all.json` (the full directory, loaded only when "Browse all airlines" opens).
+- 158 airlines have no logo in the source collection (only a generic grey tail); the directory shows them as name + IATA code tiles.
+- To change the marquee order or fix a name, edit `FEATURED` / `NAME_FIX` in `scripts/build-airlines.mjs`, then:
+  `git clone --depth 1 https://github.com/spydogenesis/airlines-logo.git /tmp/airlines-logo && node scripts/build-airlines.mjs /tmp/airlines-logo`
 
 Other generated media:
 

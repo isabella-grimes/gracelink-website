@@ -23,6 +23,10 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /assets/certificates/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/footer/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/assets/airlines/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
 /assets/textures/*
   Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
 /assets/globe-poster.webp

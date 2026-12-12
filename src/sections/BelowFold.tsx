@@ -1,5 +1,6 @@
 import { Footer } from '../components/Footer';
 import { About } from './About';
+import { Airlines } from './Airlines';
 import { Companies } from './Companies';
 import { Contact } from './Contact';
 import { IATA } from './IATA';
@@ -17,6 +18,7 @@ export default function BelowFold() {
       <About />
       <Companies />
       <IATA />
+      <Airlines />
       <Partners />
       <WhyUs />
       <Offices />

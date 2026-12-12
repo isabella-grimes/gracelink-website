@@ -40,6 +40,8 @@ function scan(root: string): Record<string, AssetInfo> {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) {
+        // Airline logos (~1,000 files) have their own lazy-loaded index: src/data/airlines/
+        if (path.relative(root, full) === 'airlines') continue;
         walk(full);
         continue;
       }

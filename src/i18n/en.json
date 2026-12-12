@@ -91,6 +91,22 @@
       "Both certificates valid for 2026 — verifiable online at checkacode.com"
     ]
   },
+  "airlines": {
+    "eyebrow": "Airline Partners",
+    "title": "Fly With 1,000+ Airlines",
+    "subtitle": "As an IATA Accredited Travel Agent, we issue your tickets on airlines worldwide — from Saudia, flynas and flyadeal to Emirates, Qatar Airways and beyond.",
+    "statAirlines": "airlines worldwide",
+    "statGds": "Booked on Amadeus & Sabre",
+    "browse": "Browse all {{formatted}} airlines",
+    "directoryTitle": "All Airlines We Ticket",
+    "search": "Search by airline name or IATA code",
+    "results_one": "{{formatted}} airline",
+    "results_other": "{{formatted}} airlines",
+    "loading": "Loading airlines…",
+    "noResults": "No airline matches your search.",
+    "disclaimer": "Airline names and logos are trademarks of their owners, shown to identify the airlines we can issue tickets for. Availability depends on route and fare.",
+    "statIata": "IATA {{type}}"
+  },
   "partners": {
     "eyebrow": "Trusted Services",
     "title": "Services We Handle For You",
@@ -158,7 +174,9 @@
     "social": "Follow us",
     "backToTop": "Back to top",
     "iataTravel": "IATA Travel",
-    "iataCargo": "IATA Cargo"
+    "iataCargo": "IATA Cargo",
+    "payments": "We accept",
+    "systems": "Accreditation & booking systems"
   },
   "common": {
     "whatsappFab": "Chat with GraceLink on WhatsApp",

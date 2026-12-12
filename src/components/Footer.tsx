@@ -5,6 +5,7 @@ import { opticalHeight } from '../lib/assets';
 import { scrollToTarget } from '../lib/smoothScroll';
 import { NAV_SECTIONS } from './Header';
 import { Icon } from './Icon';
+import { FooterBadges } from './FooterBadges';
 import { Logo } from './Logo';
 import { Ph } from './Placeholder';
 import { SocialIcon } from './SocialIcon';
@@ -88,6 +89,7 @@ export function Footer() {
             ))}
           </ul>
         </div>
+        <FooterBadges />
         <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-white/70 md:flex-row md:items-center md:justify-between">
           <p>{t('footer.rights')}</p>
           <p className="flex flex-wrap gap-x-6 gap-y-1">
