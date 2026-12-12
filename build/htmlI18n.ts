@@ -46,6 +46,11 @@ function headFor(lang: Lang, page: Route): string {
     `<title>${esc(m.title)}</title>`,
     `<meta name="description" content="${esc(m.description)}" />`,
     `<link rel="canonical" href="${url}" />`,
+    `<meta name="geo.region" content="SA-02" />`,
+    `<meta name="geo.placename" content="${lang === 'ar' ? 'جدة' : 'Jeddah'}" />`,
+    ...(site.searchVerification.google ? [`<meta name="google-site-verification" content="${esc(site.searchVerification.google)}" />`] : []),
+    ...(site.searchVerification.bing ? [`<meta name="msvalidate.01" content="${esc(site.searchVerification.bing)}" />`] : []),
+    ...(site.searchVerification.yandex ? [`<meta name="yandex-verification" content="${esc(site.searchVerification.yandex)}" />`] : []),
     `<link rel="alternate" hreflang="en" href="${site.url}${en}" />`,
     `<link rel="alternate" hreflang="ar" href="${site.url}${arPath}" />`,
     `<link rel="alternate" hreflang="x-default" href="${site.url}${en}" />`,
@@ -98,7 +103,10 @@ function noscriptFor(lang: Lang, page: Route = { page: 'home' }): string {
         o.lines.map((p) => `${l(p.label)}: <a href="tel:${p.tel}">${p.display}</a> · <a href="https://wa.me/${p.whatsapp}">WhatsApp</a>`).join('<br />'),
     )
     .join('<br /><br />');
-  return `<noscript><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>${l(site.name)}</h1><p>${l(site.tagline)}</p><ul>${items}</ul><p>${phones}</p></div></noscript>`;
+  const t = lang === 'ar' ? ar : en;
+  const travel = companies.find((c) => c.id === 'travel')!;
+  const services = travel.services.map((s) => l(s.label)).join(' · ');
+  return `<noscript><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6"><h1>${l(site.name)}</h1><p>${l(site.tagline)}</p><p>${esc(t.about.p1)}</p><p>${esc(t.about.p2)}</p><h2>${l(travel.name)}</h2><p>${l(travel.pitch)}</p><p>${services}</p><ul>${items}</ul><p>${phones}</p><p>${l(site.address.streetAddress)}, ${lang === 'ar' ? 'جدة' : 'Jeddah'} ${site.address.postalCode}</p></div></noscript>`;
 }
 
 /**

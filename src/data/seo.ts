@@ -10,18 +10,18 @@ export const seo = {
     lang: 'en',
     dir: 'ltr',
     locale: 'en_US',
-    title: 'GraceLink Group — The Name You Can Trust | Travel, Umrah, Digital, Logistics & Maintenance in Jeddah',
+    title: 'GraceLink | IATA Travel Agency & Tourism in Jeddah, Saudi Arabia',
     description:
-      'GraceLink Group: 15 years of trusted service from Jeddah. IATA-accredited travel & tourism, Labayak Umrah services, GraceLink Digital, IATA-accredited air cargo with GraceLink Logistics, and GraceLink Repair & Maintenance — one group, every service.',
+      'IATA-accredited travel agency in Jeddah since 2010 — flights, Umrah packages, visas, hotels & holidays. GraceLink Group: one trusted name for travel & tourism.',
   },
   ar: {
     path: '/ar/',
     lang: 'ar',
     dir: 'rtl',
     locale: 'ar_SA',
-    title: 'مجموعة غريس لينك — الاسم الذي تثق به | سفر وعمرة وخدمات رقمية ولوجستية وصيانة في جدة',
+    title: 'غريس لينك | وكالة سفر وسياحة معتمدة من IATA في جدة، السعودية',
     description:
-      'مجموعة غريس لينك: 15 عامًا من الخدمة الموثوقة من جدة. سفر وسياحة معتمدة من IATA، خدمات العمرة من لبّيك، غريس لينك الرقمية، شحن جوي معتمد من IATA مع غريس لينك للخدمات اللوجستية، والإصلاح والصيانة — مجموعة واحدة لكل خدماتك.',
+      'وكالة سفر وسياحة معتمدة من IATA في جدة منذ 2010: تذاكر طيران، باقات عمرة، تأشيرات، فنادق وعطلات. مجموعة غريس لينك — الاسم الذي تثق به.',
   },
 } as const;
 
@@ -136,24 +136,33 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     if (c.id === 'travel') {
       return {
         ...base,
+        alternateName: site.alternateNames.filter((n) => /travel|سفر/i.test(n)),
+        url: site.url + seo[lang].path,
         address,
-        areaServed: 'SA',
+        areaServed: [{ '@type': 'Country', name: 'Saudi Arabia' }, { '@type': 'City', name: 'Jeddah' }],
         priceRange: '$$',
         openingHoursSpecification,
         image: `${site.url}/og-image.jpg`,
+        ...(isPlaceholder(site.address.mapLink) ? {} : { hasMap: site.address.mapLink }),
+        ...(sameAs.length ? { sameAs } : {}),
+        knowsAbout: c.services.map((s) => s.label.en),
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: lang === 'ar' ? 'خدمات السفر والسياحة' : 'Travel & tourism services',
+          itemListElement: c.services.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: l(s.label) } })),
+        },
         ...iataCredential(c.id),
       };
     }
     return { ...base, ...iataCredential(c.id) };
   });
 
-  return {
-    '@context': 'https://schema.org',
+  const organization = {
     '@type': 'Organization',
     '@id': `${site.url}/#organization`,
     name: l(site.name),
     legalName: l(site.legalName),
-    alternateName: site.name[lang === 'en' ? 'ar' : 'en'],
+    alternateName: [...new Set([site.name[lang === 'en' ? 'ar' : 'en'], ...site.alternateNames])],
     slogan: l(site.tagline),
     url: site.url + seo[lang].path,
     logo: assetUrl('logos/gracelink-group.svg'),
@@ -191,6 +200,18 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     ...(isPlaceholder(site.address.mapLink) ? {} : { hasMap: site.address.mapLink }),
     subOrganization,
   };
+
+  // WebSite tells search engines the site's name ("GraceLink") and its other spellings
+  const website = {
+    '@type': 'WebSite',
+    '@id': `${site.url}/#website`,
+    url: `${site.url}/`,
+    name: 'GraceLink',
+    alternateName: [l(site.name), ...site.alternateNames.filter((n) => n !== 'GraceLink')],
+    inLanguage: ['en', 'ar'],
+    publisher: { '@id': `${site.url}/#organization` },
+  };
+  return { '@context': 'https://schema.org', '@graph': [organization, website] };
 }
 
 /**
@@ -227,11 +248,21 @@ export function buildTeamJsonLd(lang: Lang, resolveAsset: (rel: string) => strin
     isPartOf: { '@id': `${site.url}/#organization` },
   };
   const found = route.page === 'member' ? findMember(route.memberId) : undefined;
-  if (found) return { ...base, '@type': 'ProfilePage', mainEntity: person(found.member, found.department) };
+  const crumbs = [
+    { name: l(site.name), url: `${site.url}${prefix}/` },
+    { name: teamSeo[lang].title.split(' — ')[0], url: `${site.url}${prefix}/team/` },
+    ...(found ? [{ name: l(found.member.name), url: `${site.url}${prefix}/team/${found.member.id}/` }] : []),
+  ];
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })),
+  };
+  if (found) return { ...base, '@type': 'ProfilePage', breadcrumb, mainEntity: person(found.member, found.department) };
   const people = departments.flatMap((d) => d.members.map((m) => person(m, d)));
   return {
     ...base,
     '@type': 'CollectionPage',
+    breadcrumb,
     mainEntity: { '@type': 'ItemList', itemListElement: people.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: p })) },
   };
 }

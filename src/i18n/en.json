@@ -24,7 +24,7 @@
   "hero": {
     "eyebrow": "Jeddah · Saudi Arabia · Since 2010",
     "title": "GraceLink Group",
-    "subtitle": "15 Years of Trusted Service — Travel, Umrah, Digital, Logistics, Repair & Maintenance",
+    "subtitle": "15 Years of Trusted Service — Travel & Tourism, Umrah, Digital, Logistics, Repair & Maintenance",
     "ctaExplore": "Explore Our Companies",
     "ctaContact": "Contact Us",
     "hint": "Drag to explore · Pinch or Ctrl + scroll to zoom",
@@ -98,7 +98,7 @@
     "title": "Fly With 1,000+ Airlines",
     "subtitle": "As an IATA Accredited Travel Agent, we issue your tickets on airlines worldwide — from Saudia, flynas and flyadeal to Emirates, Qatar Airways and beyond.",
     "statAirlines": "airlines worldwide",
-    "statGds": "Booked on Amadeus & Sabre",
+    "statGds": "Booked on Amadeus, Sabre, Travelport & TravelSky",
     "browse": "Browse all {{formatted}} airlines",
     "directoryTitle": "All Airlines We Ticket",
     "search": "Search by airline name or IATA code",

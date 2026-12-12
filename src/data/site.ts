@@ -47,6 +47,14 @@ export const site = {
   name: { en: 'GraceLink Group', ar: 'مجموعة غريس لينك' } as L,
   legalName: { en: 'GraceLink Company Ltd.', ar: 'شركة غريس لينك المحدودة' } as L,
   tagline: { en: 'GraceLink — The Name You Can Trust', ar: 'غريس لينك — الاسم الذي تثق به' } as L,
+  /** Other spellings people search for — told to search engines as the same business */
+  alternateNames: ['GraceLink', 'Grace Link', 'Gracelink Group', 'GraceLink Travel', 'GraceLink Travel & Tourism', 'Grace Link Travel and Tourism', 'Gracelink Company Ltd', 'غريس لينك', 'جريس لينك', 'قريس لينك', 'غريس لينك للسفر والسياحة'],
+  /**
+   * Search engine ownership checks (optional): paste only the code from the
+   * HTML-tag method, e.g. Google Search Console's content="…" value.
+   * Leave '' if you verify with a DNS record instead.
+   */
+  searchVerification: { google: '', bing: '', yandex: '' },
 
   /** Years in business (used by counters and copy). */
   years: 15,

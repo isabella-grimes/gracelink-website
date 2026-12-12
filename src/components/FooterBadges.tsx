@@ -11,8 +11,10 @@ const PAYMENTS = [
   { id: 'googlepay', name: 'Google Pay', h: 26 },
 ];
 const SYSTEMS = [
-  { id: 'amadeus', name: 'Amadeus', h: 18 },
-  { id: 'sabre', name: 'Sabre', h: 22 },
+  { id: 'amadeus', name: 'Amadeus', h: 16 },
+  { id: 'sabre', name: 'Sabre', h: 20 },
+  { id: 'travelport', name: 'Travelport', h: 17 },
+  { id: 'travelsky', name: 'TravelSky', h: 30 },
 ];
 
 function Mark({ id, name, h }: { id: string; name: string; h: number }) {
@@ -62,7 +64,7 @@ export function FooterBadges() {
       </div>
       <div>
         <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-brand-gold [:root[lang=ar]_&]:tracking-normal">{t('footer.systems')}</p>
-        <ul className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-3" dir="ltr" aria-label={t('footer.systems')}>
+        <ul className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3" dir="ltr" aria-label={t('footer.systems')}>
           <IataSeal />
           {SYSTEMS.map((p) => (
             <Mark key={p.id} {...p} />

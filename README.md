@@ -109,6 +109,8 @@ Logos must have real transparency. A PNG or SVG with nothing behind it is ideal.
 | Amanat Jeddah | vectorseek.com (checkerboard removed) |
 | Footer: Visa, Mastercard, Apple Pay, Google Pay | Simple Icons (white, `public/assets/footer/`) |
 | Footer: mada, Sabre, Amadeus | Wikimedia Commons (recoloured white) |
+| Footer: Travelport | travelport.com official SVG (recoloured white) |
+| Footer: TravelSky | travelsky.cn logo, traced to vector and recoloured white |
 | Airline logos (1,087 airlines) | github.com/spydogenesis/airlines-logo, rebuilt by `scripts/build-airlines.mjs` |
 
 These are trademarks of their owners. They are shown to identify services handled for customers, with the on-page disclaimer. Some government bodies have their own logo-use rules, so confirm you're comfortable with that use before launch, and swap in official files if any agency provides them.
@@ -166,7 +168,18 @@ Unfilled placeholders show on the page with a dashed outline so they're easy to 
 
 ---
 
-## How it's built
+## Search engines (SEO)
+
+Built in: keyword titles and descriptions per page and language, `hreflang`, canonical URLs, `sitemap.xml`, `robots.txt`, `llms.txt` (for AI search), Jeddah geo tags, and schema.org data — Organization (with every spelling of the name in `site.alternateNames`), WebSite (site name "GraceLink"), TravelAgency with address, hours, map, services and IATA code, and Person / breadcrumb data on the team pages.
+
+What only you can do (each takes minutes and matters more than anything in the code):
+1. **Google Search Console** (search.google.com/search-console): add the *Domain* `gracelinkgroup.com`, verify with the DNS TXT record it gives you (DNS is on Cloudflare), then submit `https://gracelinkgroup.com/sitemap.xml`. Or paste the HTML-tag code into `site.searchVerification.google`.
+2. **Bing Webmaster Tools** (bing.com/webmasters): import from Search Console in one click — this also covers DuckDuckGo, Yahoo and ChatGPT search.
+3. **Google Business Profile**: category *Travel agency*, website `https://gracelinkgroup.com`, same address/phone/hours as the site, photos, and ask happy customers for reviews. This is what ranks for "travel agency Jeddah" / "travel agency near me".
+4. **Cloudflare → Caching → Configuration → Crawler Hints: On** — tells Bing and Yandex the moment a page changes.
+5. Link to `https://gracelinkgroup.com` from Instagram, Facebook, glgoc.com and gracelinkdigital.com.
+
+
 
 ```
 build/            Vite plugins: asset manifest, per-language HTML (+ /ar/ page, static first paint, CSP hashes)
