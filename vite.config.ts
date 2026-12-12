@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { assetManifest } from './build/assetManifest';
 import { htmlI18n } from './build/htmlI18n';
@@ -14,6 +15,11 @@ export default defineConfig({
     sourcemap: false,
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
+      // Two pages: the home page and Our Team (each also served in Arabic under /ar/)
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        team: fileURLToPath(new URL('./team/index.html', import.meta.url)),
+      },
       output: {
         manualChunks(id) {
           // Keep Vite's tiny runtime helpers out of the lazy 3D chunks, otherwise the

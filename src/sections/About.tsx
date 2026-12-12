@@ -7,9 +7,10 @@ import { Timeline } from '../components/Timeline';
 import { companies } from '../data/companies';
 import { isPlaceholder, site } from '../data/site';
 import { useLang } from '../i18n';
+import { pagePath } from '../lib/page';
 
 export function About() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const clients = Number(site.clients.replace(/[^\d]/g, ''));
   const stats = [
     { key: 'years', value: <Counter to={site.years} suffix="+" /> },
@@ -27,6 +28,13 @@ export function About() {
             <Reveal className="mt-6 space-y-5 text-lg leading-relaxed text-muted">
               <p>{t('about.p1')}</p>
               <p>{t('about.p2')}</p>
+            </Reveal>
+            <Reveal delay={0.1} className="mt-8">
+              <a href={pagePath('team', lang)} className="btn-primary group">
+                <Icon name="users" size={18} />
+                {t('about.teamCta')}
+                <Icon name="arrow" size={18} flipRtl className="transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+              </a>
             </Reveal>
           </div>
           <dl className="grid grid-cols-2 gap-4 self-end lg:col-span-5">

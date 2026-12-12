@@ -1,5 +1,6 @@
 import { companies } from './companies';
 import { isPlaceholder, site } from './site';
+import { departments } from './team';
 
 /** Per-language <head> metadata. Used at build time (vite.config.ts) and at runtime. */
 export const seo = {
@@ -24,6 +25,26 @@ export const seo = {
 } as const;
 
 export type Lang = keyof typeof seo;
+
+/** <head> metadata for the Our Team page (/team/ and /ar/team/). */
+export const teamSeo = {
+  en: {
+    ...seo.en,
+    path: '/team/',
+    title: 'Our Team — GraceLink Group | Travel & Tourism Experts in Jeddah',
+    description:
+      'Meet the people behind GraceLink Group. Muhammad Aakash, Head of Travel & Tourism: 18 years of experience, 159K+ bookings handled and 570K+ travelers served. Call, WhatsApp or email directly.',
+  },
+  ar: {
+    ...seo.ar,
+    path: '/ar/team/',
+    title: 'فريقنا — مجموعة غريس لينك | خبراء السفر والسياحة في جدة',
+    description:
+      'تعرّف على فريق مجموعة غريس لينك. محمد آكاش، رئيس قسم السفر والسياحة: 18 عامًا من الخبرة وأكثر من 159 ألف حجز و570 ألف مسافر. تواصل مباشرة عبر الاتصال أو واتساب أو البريد.',
+  },
+} as const;
+
+export const pageSeo = (page: 'home' | 'team', lang: Lang) => (page === 'team' ? teamSeo : seo)[lang];
 
 export const ogImage = `${site.url}/og-image.jpg`;
 
@@ -141,5 +162,38 @@ export function buildJsonLd(lang: Lang, resolveAsset: (rel: string) => string | 
     ...(isPlaceholder(site.crNumber) ? {} : { identifier: { '@type': 'PropertyValue', propertyID: 'Commercial Registration (CR)', value: site.crNumber } }),
     ...(isPlaceholder(site.address.mapLink) ? {} : { hasMap: site.address.mapLink }),
     subOrganization,
+  };
+}
+
+/** schema.org ProfilePage for /team/: each team member as a Person working for their company. */
+export function buildTeamJsonLd(lang: Lang, resolveAsset: (rel: string) => string | null = (rel) => rel) {
+  const l = (v: { en: string; ar: string }) => v[lang];
+  const people = departments.flatMap((d) =>
+    d.members.map((m) => {
+      const photo = resolveAsset(`${m.photoDir}/portrait.jpg`);
+      return {
+        '@type': 'Person',
+        '@id': `${site.url}/team/#${m.id}`,
+        name: l(m.name),
+        jobTitle: l(m.role),
+        description: l(m.bio[0]),
+        email: `mailto:${m.email}`,
+        telephone: m.tel,
+        ...(photo ? { image: `${site.url}/assets/${photo}` } : {}),
+        knowsAbout: m.expertise.map((e) => e.label.en),
+        worksFor: { '@id': `${site.url}/#${d.companyId}` },
+      };
+    }),
+  );
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${site.url}${teamSeo[lang].path}`,
+    url: `${site.url}${teamSeo[lang].path}`,
+    name: teamSeo[lang].title,
+    description: teamSeo[lang].description,
+    inLanguage: lang,
+    isPartOf: { '@id': `${site.url}/#organization` },
+    mainEntity: people.length === 1 ? people[0] : { '@type': 'ItemList', itemListElement: people.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: p })) },
   };
 }

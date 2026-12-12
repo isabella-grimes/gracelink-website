@@ -14,7 +14,8 @@
     "switchTo": "العربية",
     "switchToLabel": "التبديل إلى العربية",
     "themeDark": "Switch to dark theme",
-    "themeLight": "Switch to light theme"
+    "themeLight": "Switch to light theme",
+    "team": "Our Team"
   },
   "preloader": {
     "loading": "Loading GraceLink Group",
@@ -46,7 +47,8 @@
     "timelineTitle": "Our journey",
     "timelineHint": "Keep scrolling to travel through the years",
     "year": "Year {{n}}",
-    "today": "Today"
+    "today": "Today",
+    "teamCta": "Meet our team"
   },
   "companies": {
     "eyebrow": "Our Companies",
@@ -191,5 +193,29 @@
     "offices_other": "offices",
     "total": "Offices",
     "countries": "Countries"
+  },
+  "team": {
+    "eyebrow": "Our Team",
+    "title": "The People Behind the Name You Can Trust",
+    "subtitle": "Five companies, one family of specialists. Meet the experts who plan your journeys, guide your Umrah, build your brand, move your cargo and look after your home.",
+    "departments": "Departments",
+    "members_one": "{{count}} expert profile",
+    "members_other": "{{count}} expert profiles",
+    "soon": "Profiles coming soon",
+    "view": "Meet the team",
+    "department": "Department",
+    "scroll": "Scroll to meet him",
+    "expertise": "Areas of expertise",
+    "contactTitle": "Talk to {{name}} directly",
+    "contactText": "No call centre, no waiting line — reach the head of the department himself.",
+    "email": "Email",
+    "call": "Call",
+    "whatsapp": "WhatsApp",
+    "saveContact": "Save contact",
+    "photoAlt": "Portrait of {{name}}, {{role}} at GraceLink",
+    "back": "Back to GraceLink Group",
+    "moreSoon": "More team profiles are on the way",
+    "moreSoonText": "We are adding the experts from every GraceLink company. Until then, our office team is one message away.",
+    "contactUs": "Contact GraceLink"
   }
 }

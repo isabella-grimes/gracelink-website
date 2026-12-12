@@ -139,8 +139,20 @@ All text lives in **`src/data/`** and **`src/i18n/`**, so you never need to touc
 | `src/data/partners.ts` | Government / bank / payment logos in the marquee |
 | `src/data/locations.ts` | Globe pins (cities, services per pin) and flight arcs |
 | `src/data/timeline.ts` | Year 1 → Year 15 milestones (founded 2010). Add a `year` to a milestone and it appears on its card |
+| `src/data/team.ts` | Our Team page (`/team/`, `/ar/team/`): departments and each person's role, stats, bio, expertise, email / phone / WhatsApp, photo frames and contact card |
 | `src/data/seo.ts` | Titles and descriptions per language, JSON-LD (Organization + subOrganizations + TravelAgency) |
 | `src/i18n/en.json`, `ar.json` | All interface wording (headings, buttons, form labels…) |
+
+### Our Team page
+
+`/team/` (Arabic: `/ar/team/`) is a separate, lightweight page — it does not load the 3D globe. Links to it: the gold **Our Team** button in the header (and mobile menu), **Meet our team** in the About section, and the footer.
+
+**Adding a person:** put them in a department's `members` in `src/data/team.ts`, and their photos in `public/assets/team/<id>/`:
+- `f00.webp … fNN.webp` — portrait frames (420×478) played as you scroll, from looking away (`f00`) to looking at the camera (`restFrame`), followed by blink frames (`blink`). A short phone video of the person turning to the camera and blinking works well: export frames and crop them to the same size.
+- `portrait.jpg` — used by search engines (schema.org Person).
+- `<id>.vcf` — the "Save contact" card.
+
+A department with no members shows "Profiles coming soon" in the list.
 
 ### Placeholders to fill in
 

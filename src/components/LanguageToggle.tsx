@@ -1,4 +1,5 @@
 import { setLanguage, useLang } from '../i18n';
+import { currentPage, pagePath } from '../lib/page';
 
 /** Crawlable link to the other language; switches in place without a reload. */
 export function LanguageToggle({ className = '' }: { className?: string }) {
@@ -6,7 +7,7 @@ export function LanguageToggle({ className = '' }: { className?: string }) {
   const other = lang === 'en' ? 'ar' : 'en';
   return (
     <a
-      href={other === 'ar' ? '/ar/' : '/'}
+      href={pagePath(currentPage, other)}
       hrefLang={other}
       lang={other}
       aria-label={t('nav.switchToLabel')}

@@ -2,6 +2,7 @@ import { companies, groupLogo } from '../data/companies';
 import { isPlaceholder, site } from '../data/site';
 import { useLang } from '../i18n';
 import { opticalHeight } from '../lib/assets';
+import { currentPage, pagePath } from '../lib/page';
 import { scrollToTarget } from '../lib/smoothScroll';
 import { NAV_SECTIONS } from './Header';
 import { Icon } from './Icon';
@@ -11,7 +12,7 @@ import { Ph } from './Placeholder';
 import { SocialIcon } from './SocialIcon';
 
 export function Footer() {
-  const { t, l } = useLang();
+  const { t, l, lang } = useLang();
   const socials = site.social.filter((s) => !isPlaceholder(s.url));
 
   return (
@@ -43,11 +44,24 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               {NAV_SECTIONS.map((id) => (
                 <li key={id}>
-                  <a href={`#${id}`} onClick={(e) => { e.preventDefault(); scrollToTarget(id); }} className="text-white/75 transition-colors hover:text-white">
+                  <a
+                    href={currentPage === 'home' ? `#${id}` : `${pagePath('home', lang)}#${id}`}
+                    onClick={(e) => {
+                      if (currentPage !== 'home') return;
+                      e.preventDefault();
+                      scrollToTarget(id);
+                    }}
+                    className="text-white/75 transition-colors hover:text-white"
+                  >
                     {t(`nav.${id}`)}
                   </a>
                 </li>
               ))}
+              <li>
+                <a href={pagePath('team', lang)} className="font-semibold text-brand-gold transition-colors hover:text-white">
+                  {t('nav.team')}
+                </a>
+              </li>
             </ul>
           </nav>
 

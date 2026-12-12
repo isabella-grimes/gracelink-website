@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { groupMark } from '../data/companies';
 import { useLang } from '../i18n';
+import { currentPage, pagePath } from '../lib/page';
 import { scrollToTarget } from '../lib/smoothScroll';
 import { Icon } from './Icon';
 import { LanguageToggle } from './LanguageToggle';
@@ -44,7 +45,10 @@ function useActiveSection() {
 }
 
 export function Header() {
-  const { t, l } = useLang();
+  const { t, l, lang } = useLang();
+  const onHome = currentPage === 'home';
+  const homePath = pagePath('home', lang);
+  const teamPath = pagePath('team', lang);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const active = useActiveSection();
@@ -71,7 +75,10 @@ export function Header() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // On the home page, section links scroll in place; on other pages they go home.
+  const sectionHref = (id: string) => (onHome ? `#${id}` : `${homePath}#${id}`);
   const go = (id: string) => (e: MouseEvent) => {
+    if (!onHome) return;
     e.preventDefault();
     setOpen(false);
     scrollToTarget(id);
@@ -87,10 +94,10 @@ export function Header() {
             : 'h-[72px] w-full max-w-[1320px] px-5 md:px-8'
         }`}
       >
-        <a href="#home" onClick={go('home')} className="flex shrink-0 items-center gap-2 rounded-full" aria-label={l({ en: 'GraceLink Group — home', ar: 'مجموعة غريس لينك — الرئيسية' })}>
+        <a href={onHome ? '#home' : homePath} onClick={go('home')} className="flex shrink-0 items-center gap-2 rounded-full" aria-label={l({ en: 'GraceLink Group — home', ar: 'مجموعة غريس لينك — الرئيسية' })}>
           <Logo src={groupMark} name="GraceLink Group" height={scrolled ? 36 : 46} tone="light" priority decorative className="transition-all duration-500" color="#D4A017" />
           <span className="flex flex-col leading-none" aria-hidden="true">
-            <span className="font-display text-[15px] font-extrabold tracking-[0.12em] text-white">GRACELINK</span>
+            <span className="font-display text-[15px] font-extrabold tracking-[0.12em] text-white">GRACELINK</span>{' '}
             <span className="mt-1 font-display text-[10px] font-bold tracking-[0.42em] text-brand-gold">GROUP</span>
           </span>
         </a>
@@ -100,7 +107,7 @@ export function Header() {
             {NAV_SECTIONS.map((id) => (
               <li key={id} className="relative">
                 <a
-                  href={`#${id}`}
+                  href={sectionHref(id)}
                   onClick={go(id)}
                   aria-current={active === id ? 'true' : undefined}
                   className={`relative block rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${active === id ? 'text-white' : 'text-white/70 hover:text-white'}`}
@@ -117,6 +124,16 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={teamPath}
+            aria-current={onHome ? undefined : 'page'}
+            className={`hidden min-h-[40px] items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors md:inline-flex ${
+              onHome ? 'border-brand-gold/60 bg-brand-gold/10 text-brand-gold hover:bg-brand-gold hover:text-brand-space' : 'border-brand-gold bg-brand-gold text-brand-space'
+            }`}
+          >
+            <Icon name="users" size={17} />
+            {t('nav.team')}
+          </a>
           <LanguageToggle />
           <ThemeToggle />
           <button
@@ -149,7 +166,7 @@ export function Header() {
                   <motion.li key={id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * i }}>
                     <a
                       ref={i === 0 ? firstLink : undefined}
-                      href={`#${id}`}
+                      href={sectionHref(id)}
                       onClick={go(id)}
                       aria-current={active === id ? 'true' : undefined}
                       className={`flex min-h-[48px] items-center justify-between rounded-2xl px-4 text-lg font-semibold ${active === id ? 'bg-white/10 text-brand-gold' : 'text-white'}`}
@@ -159,6 +176,19 @@ export function Header() {
                     </a>
                   </motion.li>
                 ))}
+                <motion.li initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.04 * NAV_SECTIONS.length }}>
+                  <a
+                    href={teamPath}
+                    aria-current={onHome ? undefined : 'page'}
+                    className="mt-1 flex min-h-[48px] items-center justify-between rounded-2xl bg-brand-gold/15 px-4 text-lg font-semibold text-brand-gold ring-1 ring-brand-gold/40"
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <Icon name="users" size={20} />
+                      {t('nav.team')}
+                    </span>
+                    <Icon name="arrow" size={18} flipRtl className="opacity-70" />
+                  </a>
+                </motion.li>
               </ul>
             </nav>
           </motion.div>
